@@ -15,7 +15,11 @@
       "hubId": "FLOWLESS_MUSIC:ole-ole-ole-remix",
       "spotify": "https://open.spotify.com/album/6IxX9r1vb7I7PKYSWPTxq3",
       "apple": "https://music.apple.com/at/album/ole-ole-ole-remix-single/6830358077",
-      "buy": "https://buy.polar.sh/polar_cl_Rgr9Xy8JYNt5HIaK1SgaC58PhrOAXWlrEf9eJ2jwqjc"
+      "buy": "https://buy.polar.sh/polar_cl_Rgr9Xy8JYNt5HIaK1SgaC58PhrOAXWlrEf9eJ2jwqjc",
+      "localAudio": true,
+      "audioSrc": "https://pub-6c8086510372422287fb8c7038fac54a.r2.dev/ole-ole-ole-remix-preview.mp3",
+      "downloadSrc": "https://pub-6c8086510372422287fb8c7038fac54a.r2.dev/ole-ole-ole-remix-download.mp3",
+      "freeLink": "https://buy.polar.sh/polar_cl_aKEm940en2g3xyYRgX5jK9v5kz18gBPi6XisL0zDI6F"
     },
     {
       "slug": "jazz-bar-ton-teraton-2",
