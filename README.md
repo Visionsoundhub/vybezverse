@@ -1,16 +1,23 @@
-# React + Vite
+# vybezverse → blackvybez.gr
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Το live site του Black Vybez και το beatstore του vybezmadethis (VMT).
 
-Currently, two official plugins are available:
+- **Domain:** blackvybez.gr (Cloudflare Pages, auto deploy από `main`)
+- **Stack:** React + Vite, Cloudflare Pages Functions (`functions/`)
+- **Build:** `npm run build` = `vite build` + `generate-seo-pages.js` (έτοιμες HTML σελίδες για Google: αρχική, beats, releases, blog, podcasts, sitemap, rss)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Πού αλλάζει τι
+- Beats: `src/data/beats.json`
+- Κυκλοφορίες: `src/data/releases.json` (γράφεται και από το Κέντρο, `_SYSTEM/hub`)
+- Blog: `src/data/blog.json` · Podcasts: `src/data/podcasts.json` · Bio: `src/data/bio.json`
+- Κείμενο για Google ανά σελίδα: `generate-seo-pages.js` (`staticBodies`, `homeBody`)
 
-## React Compiler
+## Κατάστημα (μην το πειράζεις χωρίς λόγο)
+- Πληρωμές: Polar (`functions/api/vmt-checkout.js`, `functions/webhook-polar.js`)
+- Αρχεία beats: Cloudflare R2, bucket `vmt-files`, παράδοση με προσωρινό link (`functions/api/vmt-download.js`)
+- Κλειδιά: μόνο στις ρυθμίσεις του Cloudflare Pages, ποτέ στο repo
+- Καθημερινός έλεγχος: `workers/vmt-cron` (08:00 UTC)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Κανόνες
+- Τίποτα live χωρίς ΟΚ από τον Vybez.
+- Κανένα `.env` στο git.

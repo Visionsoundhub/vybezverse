@@ -251,7 +251,7 @@ async function generatePages() {
   // Static body ανά route (πραγματικό κείμενο για no-JS crawlers)
   const staticBodies = {
     beats: `<h1>VMT Beats | vybezmadethis</h1>
-<p>Beats από τον παραγωγό vybezmadethis, The Robe Producer. Άδειες MP3 19,99€, WAV 24,99€, Stems 49,99€, με άμεση λήψη χωρίς tag.</p>
+<p>Beats από τον παραγωγό vybezmadethis, The Robe Producer, για ελληνικό rap, trap και drill. Άδειες MP3 19,99€, WAV 24,99€, Stems 49,99€, με άμεση λήψη χωρίς tag.</p>
 <ul>${beatsFile.beatslist.map((b) => { const t = [...(b.tags || []), ...(b.mood || [])]; return `<li><strong>${esc(b.title)}</strong>${b.bpm ? `, ${esc(b.bpm)} BPM` : ''}${b.key ? `, ${esc(b.key)}` : ''}${t.length ? `, ${t.map(esc).join(', ')} beat` : ''}</li>`; }).join('\n')}</ul>
 <p><a href="/beats/oroi">Όροι, άδειες και απόρρητο</a></p>`,
     releases: `<h1>Releases | Black Vybez</h1>
@@ -286,7 +286,14 @@ ${mdToHtml(bioData?.content || '')}`,
 <li><a href="/blog">Journal</a></li>
 <li><a href="/podcasts">Podcast</a></li>
 <li><a href="/bio">Βιογραφία</a></li>
-</ul>`;
+</ul>
+<h2>Τελευταίες κυκλοφορίες</h2>
+<ul>${[...liveReleases].sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0, 4).map((r) => `<li><a href="/releases/${r.slug}">${esc(r.title)}</a>${r.artists ? `, ${esc(Array.isArray(r.artists) ? r.artists.join(', ') : r.artists)}` : ''}</li>`).join('\n')}</ul>
+<h2>Beats για ελληνικό rap και trap</h2>
+<p>Beats από τον vybezmadethis για Έλληνες rappers: trap, drill, afro και dancehall. MP3 19,99€, WAV 24,99€, stems 49,99€, με άμεση λήψη χωρίς tag.</p>
+<ul>${beatsFile.beatslist.slice(0, 6).map((b) => `<li><a href="/beats">${esc(b.title)}</a>${b.bpm ? `, ${esc(b.bpm)} BPM` : ''}${b.key ? `, ${esc(b.key)}` : ''}</li>`).join('\n')}</ul>
+<h2>Από το Journal</h2>
+<ul>${blogData.posts.slice(0, 3).map((p) => `<li><a href="/blog/${p.slug}">${esc(p.title)}</a></li>`).join('\n')}</ul>`;
 
   // Ομάδα: canonical/og:url + static body στην ίδια την αρχική σελίδα
   const homeHtml = injectStaticBody(injectMetaTags(baseHtml, {
