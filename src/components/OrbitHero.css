@@ -1,0 +1,84 @@
+/* OrbitHero: σκηνή 1440x600, μικραίνει με --oh-s. Στο κινητό (.mob) δείχνει μόνο το κέντρο. */
+.oh { position: relative; width: 100%; height: calc(680px * var(--oh-s, 1)); overflow: hidden; pointer-events: none; --oh-a: var(--ochre, #e0902f); }
+.oh * { box-sizing: border-box; }
+.oh-stage { position: absolute; left: 0; top: 0; width: 1440px; height: 680px; transform: translateX(calc(var(--oh-x, 0px) * var(--oh-s, 1))) scale(var(--oh-s, 1)); transform-origin: 0 0; font-family: var(--font-main, system-ui, sans-serif); color: var(--text, #ece3d0); }
+
+.oh-glow { position: absolute; left: 420px; top: 160px; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(224,144,47,.22) 0%, rgba(224,144,47,.08) 38%, transparent 68%); filter: blur(10px); }
+
+/* σκηνή 3D */
+.oh-scene { position: absolute; inset: 0; perspective: 2280px; perspective-origin: 925px 537px; }
+.oh-world { position: absolute; inset: 0; transform-style: preserve-3d; }
+.oh-man { position: absolute; left: 470px; top: 224px; width: 580px; height: 491px; max-width: none; transform: translateZ(0); filter: contrast(1.04); -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 100%); mask-image: linear-gradient(180deg, #000 78%, transparent 100%); }
+.oh-ringwrap { position: absolute; left: 720px; top: 470px; width: 0; height: 0; transform-style: preserve-3d; }
+.oh-orb { position: absolute; left: 0; top: 0; transform-style: preserve-3d; transform: rotateX(15.7deg) rotateZ(-2.8deg); }
+.oh-spin, .oh-pnl { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
+.oh-path { position: absolute; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(236,227,208,.16); clip-path: inset(0 0 50% 0); transform: translateY(-60px) rotateX(90deg); }
+.oh-st { position: absolute; overflow: hidden; }
+
+.oh-pn { position: absolute; left: 0; top: 0; border-radius: 16px; overflow: hidden; }
+.oh-pn.glass { background: linear-gradient(100deg, #2a2320, #3a312b 45%, #231d1a); box-shadow: inset 0 0 0 1px rgba(236,227,208,.12), inset 0 -16px 26px rgba(0,0,0,.25); }
+.oh-pn.glass.hot { background: linear-gradient(100deg, #3b2915, #5a3c1a 45%, #2c2014); box-shadow: inset 0 0 0 1px rgba(224,144,47,.45); }
+.oh-pn.tile { background: #2a2320 center/cover no-repeat; box-shadow: inset 0 0 0 2px rgba(236,227,208,.18); }
+.oh-pn.drk { background: linear-gradient(90deg, #0f0c0a, #3b322c 65%, #6b5e52); }
+.oh-ct { position: absolute; inset: 0; transition: opacity .35s; }
+.oh-pn i { position: absolute; left: 22px; top: 50%; width: 30px; height: 30px; margin-top: -15px; border-radius: 9px; display: grid; place-items: center; background: var(--oh-a); color: #16110f; }
+.oh-pn b { position: absolute; left: 64px; font-family: var(--gd, 'Commissioner', sans-serif); font-size: 21px; font-weight: 700; letter-spacing: -.02em; line-height: 22px; color: #f3ecdf; white-space: nowrap; }
+.oh-pn small { position: absolute; left: 64px; font-size: 11.5px; color: rgba(236,227,208,.62); white-space: nowrap; }
+.oh-pn b, .oh-pn small { transition: opacity .35s; }
+.oh-pnl.bk .oh-pn b, .oh-pnl.bk .oh-pn small { opacity: 0; }
+.oh-pnl.bk .oh-pn { filter: brightness(.45); }
+
+/* γραμμές προς τις κάρτες */
+.oh-lines { position: absolute; left: 0; top: 0; width: 1440px; height: 680px; overflow: visible; }
+.oh-lines path { fill: none; stroke: rgba(236,227,208,.18); stroke-width: 1.1; }
+.oh-lines .pulse { stroke: var(--oh-a); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 26 600; animation: oh-pulse 5.5s cubic-bezier(.45,0,.3,1) 2.6s infinite both; }
+.oh-lines .pulse.r { animation-delay: 4.4s; }
+
+/* κάρτες στα πλάγια */
+.oh-card { position: absolute; border-radius: 24px; background: rgba(36,30,27,.92); box-shadow: inset 0 0 0 1px rgba(236,227,208,.1), 0 24px 44px -22px rgba(0,0,0,.7); }
+.oh-card.L { left: 110px; top: 175px; width: 210px; height: 200px; transform: rotate(-6deg); animation: oh-popL 1.1s cubic-bezier(.2,1.25,.35,1) 1.05s both; }
+.oh-card.R { left: 1130px; top: 265px; width: 200px; height: 195px; transform: rotate(8deg); animation: oh-popR 1.1s cubic-bezier(.2,1.25,.35,1) 1.2s both; }
+.oh-float { position: absolute; inset: 0; }
+.oh-card.L .oh-float { animation: oh-floatA 6s ease-in-out 2.2s infinite; }
+.oh-card.R .oh-float { animation: oh-floatB 6.8s ease-in-out 2.6s infinite; }
+.oh-card h4 { position: absolute; left: 30px; top: 82px; margin: 0; font-family: var(--gd, 'Commissioner', sans-serif); font-size: 19px; line-height: 22px; font-weight: 700; letter-spacing: -.02em; color: #f3ecdf; }
+.oh-card p { position: absolute; left: 30px; top: 134px; margin: 0; font-size: 13.5px; line-height: 17px; color: rgba(236,227,208,.6); }
+.oh-card.L p b { color: var(--oh-a); }
+.oh-wave { position: absolute; left: 30px; top: 28px; width: 36px; height: 36px; border-radius: 50%; background: rgba(224,144,47,.16); display: flex; align-items: center; justify-content: center; gap: 2.6px; }
+.oh-wave b { width: 2.2px; border-radius: 2px; background: var(--oh-a); animation: oh-eq 1.2s ease-in-out infinite; }
+.oh-wave b:nth-child(1) { height: 6px; animation-delay: -.2s; } .oh-wave b:nth-child(2) { height: 12px; animation-delay: -.5s; } .oh-wave b:nth-child(3) { height: 17px; animation-delay: -.1s; } .oh-wave b:nth-child(4) { height: 12px; animation-delay: -.7s; } .oh-wave b:nth-child(5) { height: 6px; animation-delay: -.35s; }
+.oh-stack { position: absolute; left: 30px; top: 26px; display: flex; }
+.oh-stack i { width: 34px; height: 34px; border-radius: 50%; background: #333 center/cover; box-shadow: 0 0 0 2px #241e1b; margin-right: -9px; }
+.oh-stack i.plus { background: var(--oh-a); color: #16110f; display: grid; place-items: center; }
+
+/* περιστρεφόμενο σήμα */
+.oh-badge { position: absolute; left: 1255px; top: 120px; width: 96px; height: 96px; animation: oh-pop .9s cubic-bezier(.2,1.3,.4,1) 1s both; }
+.oh-badge .rot { width: 96px; height: 96px; animation: oh-spin 22s linear infinite; }
+.oh-badge text { font-family: var(--font-mono, monospace); font-size: 8.4px; font-weight: 600; letter-spacing: .14em; fill: rgba(236,227,208,.75); }
+.oh-badge .star { position: absolute; left: 33px; top: 33px; width: 30px; height: 30px; fill: var(--oh-a); animation: oh-twinkle 4s ease-in-out 2s infinite; }
+
+/* κινητό: μόνο κεφάλι και δαχτυλίδι */
+.oh.mob .oh-card, .oh.mob .oh-lines, .oh.mob .oh-badge { display: none; }
+
+/* κίνηση εισόδου */
+.oh-man { animation: oh-head 1.5s cubic-bezier(.2,.8,.2,1) .35s both; }
+.oh-ringwrap { animation: oh-ringin 1.8s cubic-bezier(.2,.8,.2,1) .6s both; }
+.oh-st, .oh-path { animation: oh-facein 1.2s ease .8s both; }
+.oh-lines .base { stroke-dasharray: 260; animation: oh-draw 1.3s cubic-bezier(.5,0,.2,1) 1.5s both; }
+
+@keyframes oh-head { from { opacity: 0; transform: translateY(70px) scale(.96); filter: blur(14px); } to { opacity: 1; transform: none; filter: contrast(1.04); } }
+@keyframes oh-ringin { from { transform: translateY(60px) scale(.72); } to { transform: none; } }
+@keyframes oh-facein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes oh-popL { from { opacity: 0; transform: rotate(-16deg) translate(-30px,20px) scale(.86); } to { opacity: 1; transform: rotate(-6deg); } }
+@keyframes oh-popR { from { opacity: 0; transform: rotate(18deg) translate(30px,20px) scale(.86); } to { opacity: 1; transform: rotate(8deg); } }
+@keyframes oh-floatA { 0%,100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -9px; rotate: -1.2deg; } }
+@keyframes oh-floatB { 0%,100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -8px; rotate: 1.4deg; } }
+@keyframes oh-draw { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
+@keyframes oh-pulse { 0% { stroke-dashoffset: 26; opacity: 0; } 8% { opacity: 1; } 55% { opacity: 1; } 70%,100% { stroke-dashoffset: -330; opacity: 0; } }
+@keyframes oh-spin { to { transform: rotate(360deg); } }
+@keyframes oh-twinkle { 0%,100% { transform: scale(1) rotate(0); } 50% { transform: scale(.78) rotate(45deg); } }
+@keyframes oh-eq { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(.45); } }
+@keyframes oh-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+
+.oh.still *, .oh.still { animation: none !important; }
+.oh.still .oh-lines .pulse { display: none; }

@@ -5,8 +5,14 @@ import beatsDataRaw from '../data/beats.json';
 import releasesData from '../data/releases.json';
 import { slugOf } from '../data/vmtPricing';
 import StatsStrip from '../components/StatsStrip';
+import OrbitHero from '../components/OrbitHero';
+import stats from '../data/stats.json';
+import { CHARITY, CAUSE_PATH, CAUSE_STEPS, sumStreams } from '../data/charity';
 import { AudioContext } from '../context/AudioContext';
 import './HomeV2.css';
+
+const totalStreams = sumStreams(stats);
+const fmtNum = (n) => n.toLocaleString('el-GR');
 
 // Δοκιμή νέας αρχικής: ένα θέμα ανά οθόνη, το νέο single πρώτο.
 // Εμφάνιση με το scroll χωρίς βιβλιοθήκη (IntersectionObserver + CSS)
@@ -80,32 +86,59 @@ function HomeV2() {
 
   return (
     <div className="h2">
-      {/* 1. ΝΕΟ SINGLE */}
-      <section className="h2-hero">
-        <div className="h2-hero-bg" style={{ backgroundImage: `url(${single?.cover})` }} />
-        <div className="h2-in h2-hero-grid">
-          <div className="h2-hero-txt h2-rise">
-            <div className="h2-kicker"><i /> {soon ? 'Κυκλοφορεί' : 'Νέο single'} · {fmt(single?.date)}</div>
-            <h1 className="h2-title">{single?.title}</h1>
-            <p className="h2-lead">{single?.description}</p>
-            <div className="h2-cta">
-              {single?.audioSrc && (
-                <button className="h2-btn pri" onClick={playSingle}>
-                  {isOn(single) ? <span className="h2-eq"><i /><i /><i /><i /></span> : <Play size={18} />} {isOn(single) ? 'Παίζει' : 'Άκου τώρα'}
-                </button>
-              )}
-              {soon && single?.presave && <a className="h2-btn pri" href={single.presave} target="_blank" rel="noreferrer">Pre-save</a>}
-              {single?.spotify && <a className="h2-btn" href={single.spotify} target="_blank" rel="noreferrer">Spotify</a>}
-              {single?.youtube && <a className="h2-btn" href={single.youtube} target="_blank" rel="noreferrer">YouTube</a>}
-              {single?.buy && <a className="h2-btn" href={single.buy} target="_blank" rel="noreferrer">Αγόρασε</a>}
-            </div>
-            <div className="h2-who">Black Vybez · rapper και producer · Αθήνα</div>
+      {/* 1. ΤΙ ΓΙΝΕΤΑΙ ΕΔΩ: η ιστορία πρώτα, το νέο single δίπλα */}
+      <section className="h2-hero h2-ohero">
+        <div className="h2-in h2-ohero-txt h2-rise">
+          <div className="h2-kicker"><i /> Black Vybez · rapper και producer</div>
+          <h1 className="h2-title">Ακούς.<br /><em>Και βοηθάς.</em></h1>
+          <p className="h2-lead">Όλα τα έσοδα από τα streams μου στο Spotify πάνε σε {CHARITY ? <a href={CHARITY.url} target="_blank" rel="noreferrer" className="h2-link">{CHARITY.name}</a> : 'φιλανθρωπικό σκοπό'}. Εσύ ακούς μουσική, κάποιος άλλος παίρνει βοήθεια.</p>
+          <div className="h2-cta">
+            {single?.audioSrc && (
+              <button className="h2-btn pri" onClick={playSingle}>
+                {isOn(single) ? <span className="h2-eq"><i /><i /><i /><i /></span> : <Play size={18} />} {isOn(single) ? 'Παίζει' : 'Άκου το νέο single'}
+              </button>
+            )}
+            <Link className="h2-btn" to={CAUSE_PATH}>Πώς λειτουργεί <ArrowUpRight size={16} /></Link>
           </div>
-          <div className="h2-sleeve-wrap">
-            <button className={'h2-sleeve' + (isOn(single) ? ' spin' : '')} onClick={playSingle} aria-label="Άκου">
-              <span className="h2-disc" />
-              <img src={single?.cover} alt={single?.title} width="600" height="600" fetchPriority="high" />
-            </button>
+        </div>
+        <OrbitHero photo="/assets/uploads/bv-hero-cut.webp" covers={all.slice(0, 6).map((r) => r.cover).filter(Boolean)} streams={fmtNum(totalStreams)} />
+        <div className="h2-in h2-ohero-foot">
+          <button className="h2-ohero-single" onClick={playSingle} aria-label={`Άκου το ${single?.title}`}>
+            <img src={single?.cover} alt="" width="56" height="56" />
+            <span>{isOn(single) ? <Pause size={16} /> : <Play size={16} />}</span>
+          </button>
+          <div className="h2-now">
+            <span className="h2-now-k">{soon ? 'Κυκλοφορεί' : 'Νέο single'} · {fmt(single?.date)}</span>
+            <b>{single?.title}</b>
+            <span className="h2-now-links">
+              {soon && single?.presave && <a href={single.presave} target="_blank" rel="noreferrer">Pre-save</a>}
+              {single?.spotify && <a href={single.spotify} target="_blank" rel="noreferrer">Spotify</a>}
+              {single?.youtube && <a href={single.youtube} target="_blank" rel="noreferrer">YouTube</a>}
+              {single?.buy && <a href={single.buy} target="_blank" rel="noreferrer">Αγόρασε</a>}
+            </span>
+          </div>
+          <div className="h2-hero-stats"><b>{fmtNum(totalStreams)}+</b> streams μέχρι τώρα</div>
+        </div>
+      </section>
+
+      {/* 2. ΚΑΘΕ STREAM ΜΕΤΡΑΕΙ: ψηλά, όχι στο τέλος */}
+      <section className="h2-sec tight">
+        <div className="h2-in">
+          <Reveal>
+            <div className="h2-eyebrow">Κάθε stream μετράει</div>
+            <h2 className="h2-h3">Πώς βοηθάς σε 3 βήματα</h2>
+          </Reveal>
+          <ol className="h2-steps">
+            {CAUSE_STEPS.map(([t, d], i) => (
+              <Reveal key={t} delay={i * 0.06}>
+                <li><span>{i + 1}</span><b>{t}</b><p>{d}</p></li>
+              </Reveal>
+            ))}
+          </ol>
+          <StatsStrip who={[['blackvybez', 'Black Vybez'], ['vmt', 'VMT']]} only="streams" inline />
+          <div className="h2-cta">
+            <a className="h2-btn pri" href="https://open.spotify.com/artist/6I1CYhPF8JMoaCh2zIeGe3" target="_blank" rel="noreferrer"><Play size={18} /> Άκου στο Spotify</a>
+            <Link className="h2-btn" to={CAUSE_PATH}>Όλη η ιστορία <ArrowUpRight size={16} /></Link>
           </div>
         </div>
       </section>
@@ -171,19 +204,6 @@ function HomeV2() {
 
       {/* 5. NEWSLETTER */}
       <Newsletter />
-
-      {/* 6. CHARITY */}
-      <section className="h2-sec">
-        <div className="h2-in h2-charity">
-          <Reveal>
-            <div className="h2-eyebrow">Κάθε stream μετράει</div>
-            <h2 className="h2-h2 sm">Όλα τα έσοδα από το Spotify πάνε σε φιλανθρωπικό σκοπό.</h2>
-            <p className="h2-lead">Ακούγοντας, βοηθάς. Τόσο απλό.</p>
-            <StatsStrip who={[['blackvybez', 'Black Vybez'], ['vmt', 'VMT']]} only="streams" inline />
-            <a className="h2-btn pri" href="https://open.spotify.com/artist/6I1CYhPF8JMoaCh2zIeGe3" target="_blank" rel="noreferrer"><Play size={18} /> Άκου στο Spotify</a>
-          </Reveal>
-        </div>
-      </section>
     </div>
   );
 }

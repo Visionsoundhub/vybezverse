@@ -1,6 +1,11 @@
-import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { Heart, Mic, ArrowRight } from 'lucide-react';
+import stats from '../data/stats.json';
+import { CAUSE_PATH, sumStreams } from '../data/charity';
 import './Bio.css';
+
+const totalStreams = sumStreams(stats).toLocaleString('el-GR');
 
 const timeline = [
   {
@@ -51,6 +56,7 @@ function Bio() {
         <div className="bio-eyebrow">Bio · Producer · Αθήνα → ∞</div>
         <h1 className="bio-title">BLACK VYBEZ</h1>
         <div className="bio-realname">Θοδωρής Παρασχάκης Νταμάς</div>
+        <img className="bio-photo" src="/assets/uploads/bv-hero-cut.webp" alt="Ο Black Vybez" width="1267" height="1076" />
       </section>
 
       <div className="container bio-body">
@@ -75,6 +81,28 @@ function Bio() {
               <p className="bio-tl-body">{t.body}</p>
             </motion.div>
           ))}
+        </div>
+
+        {/* ΤΙ ΚΑΝΩ ΤΩΡΑ */}
+        <div className="bio-cards">
+          <motion.div {...rise}>
+            <Link to={CAUSE_PATH} className="bio-card hot">
+              <i><Heart size={18} /></i>
+              <div className="bio-card-k">Κάθε stream μετράει</div>
+              <h3>Ακούς εσύ, βοηθάει άλλος.</h3>
+              <p>Όλα τα έσοδα από τα streams μου στο Spotify πάνε σε φιλανθρωπικό σκοπό. Μέχρι τώρα {totalStreams}+ streams.</p>
+              <span>Πώς λειτουργεί <ArrowRight size={14} /></span>
+            </Link>
+          </motion.div>
+          <motion.div {...rise}>
+            <Link to="/podcasts" className="bio-card">
+              <i><Mic size={18} /></i>
+              <div className="bio-card-k">Το podcast</div>
+              <h3>Μπαμπάς των 2 &amp; rapper</h3>
+              <p>Νευροδιαφορετικότητα, πατρότητα και μουσική, σε ανοιχτές κουβέντες.</p>
+              <span>Άκου τα επεισόδια <ArrowRight size={14} /></span>
+            </Link>
+          </motion.div>
         </div>
       </div>
     </div>

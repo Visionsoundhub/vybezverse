@@ -1,7 +1,8 @@
 import React from 'react';
-import { Music, Play, ShoppingBag, Star, Globe, ExternalLink } from 'lucide-react';
+import { Music, Play, Star, Globe, ExternalLink, Heart, Mic } from 'lucide-react';
 import linksData from '../data/links.json';
 import releasesData from '../data/releases.json';
+import { CAUSE_PATH } from '../data/charity';
 import './Links.css';
 
 const SPOTIFY = 'https://open.spotify.com/artist/6I1CYhPF8JMoaCh2zIeGe3';
@@ -27,7 +28,7 @@ function Links() {
             <img className="links-avatar" src={linksData.profileImage || '/assets/uploads/banner.png'} alt="Black Vybez" />
           </div>
           <h1 className="links-name">BLACK VYBEZ</h1>
-          <p className="links-tagline">Music · Beats · Apparel</p>
+          <p className="links-tagline">Music · Beats · Podcast</p>
         </div>
 
         {linksData.showLatest && latestRelease?.cover && (
@@ -39,10 +40,11 @@ function Links() {
 
         <div className="links-actions">
           <a className="links-btn links-btn-highlight" href={SPOTIFY} target="_blank" rel="noreferrer"><Play size={20} /> Spotify</a>
+          <a className="links-btn links-btn-cause" href={CAUSE_PATH}><Heart size={20} /> Κάθε stream μετράει · τα έσοδα του Spotify δίνονται</a>
           <a className="links-btn" href={APPLE} target="_blank" rel="noreferrer"><Music size={20} /> Apple Music</a>
           <a className="links-btn" href={YOUTUBE} target="_blank" rel="noreferrer"><ExternalLink size={20} /> YouTube</a>
           <a className="links-btn" href="/beats"><Star size={20} /> Beats catalog</a>
-          <a className="links-btn" href="/store"><ShoppingBag size={20} /> Merch · coming soon</a>
+          <a className="links-btn" href="/podcasts"><Mic size={20} /> Podcast · Μπαμπάς των 2 &amp; rapper</a>
           <a className="links-btn" href={(linksData.buttons && linksData.buttons[0] && linksData.buttons[0].url) || 'https://blackvybez.gr/'} target="_blank" rel="noreferrer"><Globe size={20} /> Official site</a>
         </div>
 

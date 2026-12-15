@@ -1,0 +1,98 @@
+/* Σελίδα Releases */
+.rl-kicker { font-family: var(--font-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--accent); font-size: .8rem; margin-bottom: 14px; }
+.rl-h1 { font-family: var(--font-display); font-size: clamp(2.8rem, 9vw, 6rem); line-height: .9; letter-spacing: -.02em; margin: 0; }
+.rl-h1 span { color: var(--accent); }
+.rl-everywhere { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
+
+.rl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 16px; font-size: .82rem; text-decoration: none; white-space: nowrap; }
+
+/* Λωρίδα ιστορίας */
+.rl-cause { display: flex; align-items: center; gap: 14px; margin-top: 34px; padding: 14px 18px; border: 1px solid rgba(224,144,47,.35); border-radius: var(--radius);
+  background: linear-gradient(90deg, rgba(224,144,47,.12), rgba(224,144,47,.03)); color: var(--text); text-decoration: none; transition: border-color .25s, transform .25s; }
+.rl-cause:hover { border-color: var(--accent); transform: translateY(-2px); }
+.rl-cause > i { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--ink-900); }
+.rl-cause > span { flex: 1; font-size: .92rem; line-height: 1.45; color: var(--text-dim); }
+.rl-cause b { color: var(--text); }
+.rl-cause em { font-style: normal; color: var(--accent); font-family: var(--font-mono); font-size: .85em; }
+.rl-cause u { flex: none; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+
+/* Εξώφυλλο = play */
+.rl-cover { position: relative; display: grid; place-items: center; aspect-ratio: 1; width: 100%; padding: 0; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  background: var(--ink-800); overflow: hidden; cursor: pointer; color: inherit; box-shadow: 5px 5px 0 var(--oxblood); }
+.rl-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2,.8,.2,1), filter .3s; }
+.rl-cover:hover img { transform: scale(1.05); filter: brightness(.8); }
+.rl-disc { color: var(--accent); opacity: .6; }
+.rl-badge { position: absolute; top: 10px; right: 10px; z-index: 1; font-family: var(--font-mono); font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; background: var(--accent); color: var(--ink-900); padding: 3px 8px; border-radius: 3px; }
+.rl-play { position: absolute; z-index: 1; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--ink-900);
+  box-shadow: 0 8px 24px rgba(0,0,0,.45); opacity: 0; transform: scale(.7); transition: opacity .25s, transform .3s cubic-bezier(.2,1.4,.4,1); }
+.rl-cover.big .rl-play { width: 76px; height: 76px; }
+.rl-cover:hover .rl-play, .rl-cover:focus-visible .rl-play, .rl-card.playing .rl-play, .rl-new .rl-cover.big .rl-play { opacity: 1; transform: none; }
+@media (hover: none) { .rl-play { opacity: .92; transform: none; width: 44px; height: 44px; } }
+
+.rl-eq { display: inline-flex; align-items: flex-end; gap: 3px; height: 18px; }
+.rl-eq i { width: 3px; background: currentColor; border-radius: 2px; animation: rleq .9s ease-in-out infinite; }
+.rl-eq i:nth-child(2) { animation-delay: -.3s; } .rl-eq i:nth-child(3) { animation-delay: -.6s; } .rl-eq i:nth-child(4) { animation-delay: -.15s; }
+@keyframes rleq { 0%, 100% { height: 30%; } 50% { height: 100%; } }
+
+/* Το νέο */
+.rl-new { display: grid; grid-template-columns: minmax(0, 420px) 1fr; gap: 44px; align-items: center; margin-top: 46px; }
+.rl-new-txt h2 { font-family: var(--font-display); font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: .95; letter-spacing: -.02em; margin: 0; }
+.rl-artists { font-family: var(--font-mono); font-size: .8rem; color: var(--accent); margin: 10px 0 0; }
+.rl-desc { color: var(--text-dim); line-height: 1.6; margin: 16px 0 0; max-width: 52ch; }
+.rl-new-acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+.rl-big { padding: 13px 22px; font-size: .92rem; }
+.rl-new .rl-chips { margin-top: 18px; }
+.rl-new .rl-buy { margin-top: 14px; max-width: 420px; }
+.rl-new .rl-extra { margin-top: 10px; }
+
+/* Tabs και grid */
+.rl-tabs { display: flex; gap: 10px; margin: 70px 0 28px; padding-top: 34px; border-top: 1px solid var(--border); }
+.rl-tabs button { padding: 9px 20px; font-family: var(--font-mono); font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; }
+.rl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px; }
+
+.rl-card { display: flex; flex-direction: column; gap: 14px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.rl-card.playing { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 14px 40px rgba(224,144,47,.16); }
+.rl-body { display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 0; }
+.rl-title { font-family: var(--font-display); font-size: 1.22rem; font-weight: 700; line-height: 1.15; color: var(--text); text-decoration: none; }
+a.rl-title:hover { color: var(--accent); }
+.rl-meta { font-family: var(--font-mono); font-size: .72rem; color: var(--accent); margin: -6px 0 0; }
+
+.rl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rl-chips a { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border: 1px solid var(--border-strong); border-radius: 999px; font-size: .72rem; color: var(--text-dim); text-decoration: none; transition: color .2s, border-color .2s; }
+.rl-chips a:hover { color: var(--accent); border-color: var(--accent); }
+
+.rl-buy { display: flex; gap: 8px; margin-top: auto; }
+.rl-buy .rl-btn { flex: 1; }
+.rl-buy.sm .rl-btn { padding: 9px 10px; font-size: .76rem; }
+.rl-extra { display: inline-flex; align-items: center; gap: 5px; font-size: .72rem; color: var(--text-dim); text-decoration: none; }
+.rl-extra:hover { color: var(--accent); }
+
+.rl-soon { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+.rl-soon > span { font-family: var(--font-mono); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.rl-soon.dash { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--text-dim); border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); padding: 12px; text-align: center; }
+
+/* Εμφάνιση με το scroll και hover */
+.rl-rv { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .7s cubic-bezier(.2,.8,.2,1), border-color .3s, box-shadow .3s; }
+.rl-rv.on { opacity: 1; transform: none; }
+.rl-card.rl-rv.on:hover { transform: translateY(-4px); border-color: var(--border-strong); transition-delay: 0s !important; }
+.rl-card.playing.rl-rv.on:hover { border-color: var(--accent); }
+
+@media (max-width: 860px) {
+  .rl-new { grid-template-columns: 1fr; gap: 24px; }
+  .rl-new .rl-cover.big { max-width: 420px; }
+}
+@media (max-width: 600px) {
+  .rl-cause { flex-wrap: wrap; }
+  .rl-cause u { margin-left: 48px; }
+  .rl-grid { grid-template-columns: 1fr; gap: 14px; }
+  .rl-card { flex-direction: row; align-items: flex-start; padding: 12px; gap: 14px; }
+  .rl-card .rl-cover { width: 112px; flex: none; box-shadow: 3px 3px 0 var(--oxblood); }
+  .rl-card .rl-badge { display: none; }
+  .rl-title { font-size: 1.05rem; }
+  .rl-buy.sm { flex-wrap: wrap; gap: 6px; }
+  .rl-buy.sm .rl-btn { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rl-rv { opacity: 1; transform: none; transition: none; }
+  .rl-eq i { animation: none; }
+}

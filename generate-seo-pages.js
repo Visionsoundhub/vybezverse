@@ -72,6 +72,11 @@ const staticRoutes = [
     path: 'blog',
     title: 'Blog | Black Vybez',
     description: 'Σκέψεις για τη μουσική, τη νευροδιαφορετικότητα και τη ζωή πίσω από τα beats. Το ημερολόγιο ενός producer.'
+  },
+  {
+    path: 'kathe-stream-metraei',
+    title: 'Κάθε stream μετράει | Black Vybez',
+    description: 'Όλα τα έσοδα από τα streams του Black Vybez στο Spotify πάνε σε φιλανθρωπικό σκοπό. Πώς λειτουργεί, τα νούμερα και κάθε δωρεά με απόδειξη.'
   }
 ];
 
@@ -275,7 +280,14 @@ ${mdToHtml(bioData?.content || '')}`,
 </ul>`,
     blog: `<h1>Journal | Black Vybez</h1>
 <p>Σκέψεις για τη μουσική, τη νευροδιαφορετικότητα και τη ζωή πίσω από τα beats.</p>
-<ul>${blogListHtml}</ul>`
+<ul>${blogListHtml}</ul>`,
+    'kathe-stream-metraei': `<h1>Κάθε stream μετράει</h1>
+<p>Όλα τα έσοδα από τα streams του Black Vybez στο Spotify πάνε σε φιλανθρωπικό σκοπό. Εσύ ακούς μουσική όπως πάντα, κάποιος άλλος παίρνει βοήθεια.</p>
+<ul>
+<li><a href="https://open.spotify.com/artist/6I1CYhPF8JMoaCh2zIeGe3">Άκου στο Spotify</a></li>
+<li><a href="/releases">Όλες οι κυκλοφορίες</a></li>
+<li><a href="/blog/kathe-stream-metraei">Γιατί το κάνω</a></li>
+</ul>`
   };
 
   const homeBody = `<h1>Black Vybez, Vybezmadethis</h1>

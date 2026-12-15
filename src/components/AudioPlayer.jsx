@@ -116,11 +116,11 @@ const AudioPlayer = () => {
       <div className="floating-player glass-pill">
         
         {/* Left: Track Info */}
-        <div className="player-track-info">
+        <div className="player-track-info" key={currentTrack.audioSrc || currentTrack.title}>
           <img src={currentTrack.cover} alt="Cover" className="player-cover" />
           <div className="player-details">
             <h4 className="player-title">{currentTrack.title}</h4>
-            <span className="player-artist">VybezMadeThis</span>
+            <span className="player-artist">{currentTrack.artist || 'VybezMadeThis'}</span>
           </div>
         </div>
 

@@ -128,6 +128,10 @@
   box-shadow: var(--shadow-print);
 }
 
+.links-btn-cause { border-color: rgba(224,144,47,.5); background: linear-gradient(90deg, rgba(224,144,47,.16), rgba(224,144,47,.04)); }
+.links-btn-cause svg { color: var(--accent); }
+.links-btn-cause:hover { border-color: var(--accent); }
+
 .links-btn-highlight:hover {
   background: var(--accent-hot);
   color: var(--ink-900);

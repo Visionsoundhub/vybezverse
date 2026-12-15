@@ -26,9 +26,9 @@ const Navbar = () => {
           <NavLink to="/" className={({isActive}) => isActive ? "nav-link active" : "nav-link"} onClick={() => setMobileOpen(false)}>HOME</NavLink>
           <NavLink to="/releases" className={({isActive}) => isActive ? "nav-link active" : "nav-link"} onClick={() => setMobileOpen(false)}>RELEASES</NavLink>
           <NavLink to="/beats" className={({isActive}) => isActive ? "nav-link active" : "nav-link"} onClick={() => setMobileOpen(false)}>BEATS</NavLink>
-          <NavLink to="/store" className={({isActive}) => isActive ? "nav-link active" : "nav-link"} onClick={() => setMobileOpen(false)}>STORE</NavLink>
-          <NavLink to="/gallery" className={({isActive}) => isActive ? "nav-link active" : "nav-link"} onClick={() => setMobileOpen(false)}>GALLERY</NavLink>
-          
+          <NavLink to="/podcasts" className={({isActive}) => isActive ? "nav-link active" : "nav-link"} onClick={() => setMobileOpen(false)}>PODCAST</NavLink>
+          <NavLink to="/bio" className={({isActive}) => isActive ? "nav-link active" : "nav-link"} onClick={() => setMobileOpen(false)}>BIO</NavLink>
+
           {/* MORE Dropdown */}
           <div 
             className="nav-dropdown" 
@@ -41,10 +41,8 @@ const Navbar = () => {
             {moreOpen && (
               <div className="dropdown-menu">
                 <div className="dropdown-menu-inner">
-                  <NavLink to="/bio" className="dropdown-item" onClick={() => { setMoreOpen(false); setMobileOpen(false); }}>BIO</NavLink>
                   <NavLink to="/blog" className="dropdown-item" onClick={() => { setMoreOpen(false); setMobileOpen(false); }}>BLOG</NavLink>
                   <NavLink to="/links" className="dropdown-item" onClick={() => { setMoreOpen(false); setMobileOpen(false); }}>LINKS</NavLink>
-                  <NavLink to="/podcasts" className="dropdown-item" onClick={() => { setMoreOpen(false); setMobileOpen(false); }}>PODCASTS</NavLink>
                   <NavLink to="/press" className="dropdown-item" onClick={() => { setMoreOpen(false); setMobileOpen(false); }}>PRESS</NavLink>
                 </div>
               </div>

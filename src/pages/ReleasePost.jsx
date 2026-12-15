@@ -84,7 +84,7 @@ function ReleasePost() {
                 <>
                   {item.localAudio ? (
                     <>
-                      <button className="btn-primary" style={{ width: '100%', justifyContent: 'center' }} onClick={() => playTrack({ title: item.title, cover: item.cover, audioSrc: item.audioSrc })}>
+                      <button className="btn-primary" style={{ width: '100%', justifyContent: 'center' }} onClick={() => playTrack({ title: item.title, cover: item.cover, audioSrc: item.audioSrc, artist: 'Black Vybez' })}>
                         <Play size={16} style={{ marginRight: 8 }} /> Άκουσέ το
                       </button>
                       {item.noStreaming && item.presave && (

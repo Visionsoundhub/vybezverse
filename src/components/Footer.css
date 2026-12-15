@@ -102,5 +102,7 @@
 @media (max-width: 640px) {
   .ft-top { flex-direction: column; gap: 28px; }
   .ft-mid { gap: 32px; }
+  .ft-nav { gap: 0 40px; }
+  .ft-nav a, .ft-bottom a { display: inline-block; padding: 12px 0; }
 }
 .ft-mono a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }

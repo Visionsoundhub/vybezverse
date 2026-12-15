@@ -16,7 +16,6 @@ import HomeV2 from './pages/HomeV2'; // η αρχική φορτώνει μαζ�
 const VmtStore = lazy(() => import('./pages/VmtStore'));
 const VmtLegal = lazy(() => import('./pages/VmtLegal'));
 const Store = lazy(() => import('./pages/Store'));
-const Gallery = lazy(() => import('./pages/Gallery'));
 const Podcasts = lazy(() => import('./pages/Podcasts'));
 const PodcastPost = lazy(() => import('./pages/PodcastPost'));
 const Press = lazy(() => import('./pages/Press'));
@@ -28,6 +27,7 @@ const ReleasePost = lazy(() => import('./pages/ReleasePost'));
 const Blog = lazy(() => import('./pages/Blog'));
 const BlogPost = lazy(() => import('./pages/BlogPost'));
 const AliceBlogPost = lazy(() => import('./pages/AliceBlogPost'));
+const Cause = lazy(() => import('./pages/Cause'));
 
 // Fallback loader
 const PageLoader = () => (
@@ -76,7 +76,7 @@ function AppContent() {
             <Route path="/beats-new" element={<Navigate to="/beats" replace />} />
             <Route path="/beats-new/oroi" element={<Navigate to="/beats/oroi" replace />} />
             <Route path="/store" element={<Store />} />
-            <Route path="/gallery" element={<Gallery />} />
+            <Route path="/gallery" element={<Navigate to="/" replace />} />
             <Route path="/podcasts" element={<Podcasts />} />
             <Route path="/podcasts/:slug" element={<PodcastPost />} />
             <Route path="/press" element={<Press />} />
@@ -88,6 +88,7 @@ function AppContent() {
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
             <Route path="/blogs/:slug" element={<AliceBlogPost />} />
+            <Route path="/kathe-stream-metraei" element={<Cause />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

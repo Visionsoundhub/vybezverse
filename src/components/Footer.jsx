@@ -13,7 +13,6 @@ const navLinks = [
   { to: '/blog', label: 'Blog' },
   { to: '/bio', label: 'Bio' },
   { to: '/press', label: 'Press' },
-  { to: '/gallery', label: 'Gallery' },
   { to: '/account', label: 'Account' },
 ];
 

@@ -30,6 +30,27 @@
 
 .floating-player:hover { transform: translateY(-4px); }
 
+/* Εμφάνιση: ανεβαίνει με μικρό αναπήδημα, πορτοκαλί λάμψη, το εξώφυλλο γυρίζει μέσα, η κυματομορφή απλώνει από αριστερά */
+.player-wrapper { animation: pl-rise .8s cubic-bezier(.2, 1.25, .35, 1) backwards; }
+.floating-player { position: relative; }
+.floating-player::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0;
+  box-shadow: 0 0 0 1px var(--ochre), 0 0 46px rgba(224, 144, 47, .45); animation: pl-glow 1.5s .35s ease-out both; }
+.player-cover { animation: pl-cover .85s .15s cubic-bezier(.2, 1.3, .4, 1) backwards; }
+.player-details { animation: pl-in .5s .3s ease backwards; }
+.player-controls { animation: pl-in .5s .38s ease backwards; }
+.waveform-canvas { animation: pl-wave 1s .45s cubic-bezier(.6, 0, .2, 1) backwards; }
+.player-right { animation: pl-in .5s .5s ease backwards; }
+.play-pause-btn { animation: pl-pop .55s .55s cubic-bezier(.2, 1.5, .4, 1) backwards; }
+@keyframes pl-rise { from { transform: translateY(140%) scale(.94); opacity: 0; } 55% { opacity: 1; } to { transform: none; opacity: 1; } }
+@keyframes pl-glow { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes pl-cover { from { transform: scale(.4) rotate(-18deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pl-in { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pl-wave { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes pl-pop { from { transform: scale(.5); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .player-wrapper, .floating-player::after, .player-cover, .player-details, .player-controls, .waveform-canvas, .player-right, .play-pause-btn { animation: none; }
+}
+
 /* Left: Track Info */
 .player-track-info { display: flex; align-items: center; gap: 15px; }
 

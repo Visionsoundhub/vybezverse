@@ -108,7 +108,63 @@
 .h2-rv.on { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .h2-rv { opacity: 1; transform: none; transition: none; } }
 
+/* Hero: η ιστορία + το νέο single */
+.h2-link { color: var(--a); text-decoration: underline; text-underline-offset: 3px; }
+.h2-hero-stats { margin-top: 30px; font-family: var(--font-mono); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.h2-hero-stats b { color: var(--a); font-size: 1.05rem; letter-spacing: 0; }
+.h2-sleeve-box { display: flex; flex-direction: column; align-items: center; gap: 16px; width: min(440px, 100%); }
+.h2-now { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.h2-now-k { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--a); }
+.h2-now b { font-family: var(--gd); font-weight: 700; font-size: 1.25rem; }
+.h2-now-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 4px; }
+.h2-now-links a { color: var(--dim); font: 600 .88rem var(--font-main); text-decoration: none; }
+.h2-now-links a:hover { color: var(--a); }
+
+/* 3 βήματα */
+.h2-steps { list-style: none; padding: 0; margin: 26px 0 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.h2-steps li { height: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 14px; padding: 20px; background: var(--bg-2); }
+.h2-steps span { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--a); color: var(--ink-900); font: 700 .95rem var(--font-mono); margin-bottom: 14px; }
+.h2-steps b { display: block; font-family: var(--gd); font-size: 1.15rem; margin-bottom: 6px; }
+.h2-steps p { margin: 0; color: var(--bone-300); line-height: 1.55; font-size: .97rem; }
+
+@media (max-width: 900px) {
+  /* Κινητό: πρώτα τι γίνεται, μετά το εξώφυλλο */
+  .h2-hero .h2-sleeve-wrap { order: 0; }
+  .h2-hero .h2-sleeve { width: min(240px, 64vw); }
+  .h2-steps { grid-template-columns: 1fr; }
+}
+
+/* Σελίδα «Κάθε stream μετράει»: λίστα δωρεών */
+.cz-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.cz-list li { display: grid; grid-template-columns: auto auto 1fr auto; gap: 16px; align-items: baseline; padding: 14px 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-2); }
+.cz-list span { font-family: var(--font-mono); font-size: .82rem; color: var(--dim); }
+.cz-list b { color: var(--a); }
+.cz-list em { font-style: normal; color: var(--bone-300); }
+@media (max-width: 600px) { .cz-list li { grid-template-columns: 1fr auto; } }
+
 /* συγκατάθεση newsletter */
 .h2-news-consent { flex-basis: 100%; display: flex; gap: 10px; align-items: flex-start; font-size: .85rem; color: var(--text-dim); line-height: 1.45; cursor: pointer; }
 .h2-news-consent input { width: 20px; height: 20px; flex: none; margin: 1px 0 0; accent-color: var(--a); }
 .h2-news-consent a { color: var(--a); }
+
+/* νέο hero: κείμενο πάνω, φωτό με δαχτυλίδι κάρτες, single από κάτω */
+.h2-ohero { display: block; min-height: 0; padding: 120px 0 40px; background: radial-gradient(ellipse 70% 55% at 50% 62%, rgba(224,144,47,.07), transparent 70%); }
+.h2-ohero::after { display: none; }
+.h2-ohero-txt { text-align: center; display: flex; flex-direction: column; align-items: center; position: relative; z-index: 2; }
+.h2-ohero-txt .h2-title { font-size: clamp(2.9rem, 7vw, 6rem); margin: 18px 0 18px; }
+.h2-ohero-txt .h2-title em { font-style: normal; color: var(--a); }
+.h2-ohero-txt .h2-lead { margin: 0 auto 26px; max-width: 52ch; }
+.h2-ohero-txt .h2-cta { justify-content: center; }
+.h2-ohero .oh { margin-top: calc(-150px * var(--oh-s, 1)); }
+.h2-ohero-foot { position: relative; z-index: 2; display: flex; align-items: center; gap: 16px; margin-top: -40px; padding-top: 18px; border-top: 1px solid var(--border); }
+.h2-ohero-foot .h2-now { display: flex; flex-direction: column; gap: 3px; }
+.h2-ohero-foot .h2-hero-stats { margin: 0 0 0 auto; }
+.h2-ohero-single { position: relative; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 8px; overflow: hidden; cursor: pointer; flex: none; background: none; }
+.h2-ohero-single img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.h2-ohero-single span { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(22,17,15,.45); color: var(--bone-50); }
+@media (max-width: 899px) {
+  .h2-ohero { padding: 84px 0 28px; }
+  .h2-ohero .oh { margin-top: calc(-120px * var(--oh-s, 1)); }
+  .h2-ohero-foot { margin-top: -18px; flex-wrap: wrap; }
+  .h2-ohero-foot .h2-hero-stats { margin: 0; flex-basis: 100%; }
+}
