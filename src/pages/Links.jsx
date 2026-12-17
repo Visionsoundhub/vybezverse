@@ -1,6 +1,7 @@
 import React from 'react';
 import { Music, Play, Star, Globe, ExternalLink, Heart, Mic } from 'lucide-react';
 import linksData from '../data/links.json';
+import pressData from '../data/press.json';
 import releasesData from '../data/releases.json';
 import { CAUSE_PATH } from '../data/charity';
 import './Links.css';
@@ -18,6 +19,7 @@ function Links() {
   // instead of the separate, easy-to-forget copy that used to live in
   // links.json (it stayed pinned to Jazz Bar through two later releases).
   const latestRelease = releasesData.releases?.[0];
+  const interview = pressData.articles?.find(({ id }) => id === 'eband-ego-kai-esy');
 
   return (
     <div className="links-page">
@@ -30,6 +32,14 @@ function Links() {
           <h1 className="links-name">BLACK VYBEZ</h1>
           <p className="links-tagline">Music · Beats · Podcast</p>
         </div>
+
+        {interview && (
+          <div className="links-actions">
+            <a className="links-btn" href={interview.link} target="_blank" rel="noreferrer">
+              <ExternalLink size={20} /> Συνέντευξη στο e-band.gr · Εγώ &amp; Εσύ
+            </a>
+          </div>
+        )}
 
         {linksData.showLatest && latestRelease?.cover && (
           <a className="links-latest" href={latestRelease.slug ? `https://blackvybez.gr/releases/${latestRelease.slug}` : (latestRelease.spotify || latestRelease.apple || APPLE)} target="_blank" rel="noreferrer" style={{ textDecoration: 'none', display: 'block' }}>
