@@ -209,3 +209,17 @@
 .links-game-title { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; }
 .links-game-line { font-size: .95rem; }
 .links-game-cta { display: flex; align-items: center; gap: .35rem; margin-top: .2rem; color: var(--accent); font-weight: 700; }
+
+.links-btn-interview {
+  justify-content: flex-start;
+  text-align: left;
+  padding: .6rem .8rem;
+}
+.links-interview-cover {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+.links-interview-icon { flex-shrink: 0; margin-inline-start: auto; }

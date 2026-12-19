@@ -44,8 +44,10 @@ function Links() {
 
         {interview && (
           <div className="links-actions">
-            <a className="links-btn" href={interview.link} target="_blank" rel="noreferrer">
-              <ExternalLink size={20} /> Συνέντευξη στο e-band.gr · Εγώ &amp; Εσύ
+            <a className="links-btn links-btn-interview" href={interview.link} target="_blank" rel="noreferrer">
+              <img className="links-interview-cover" src={interview.image} width="56" height="56" alt="" />
+              <span>Συνέντευξη στο e-band.gr · Εγώ &amp; Εσύ</span>
+              <ExternalLink className="links-interview-icon" size={16} aria-hidden="true" />
             </a>
           </div>
         )}
