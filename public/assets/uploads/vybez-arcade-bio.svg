@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="384" viewBox="0 0 768 384">
+<defs>
+ <linearGradient id="bg" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#1b1524"/><stop offset="1" stop-color="#0b101e"/></linearGradient>
+ <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#fef4ef" stroke-opacity=".065"/></pattern>
+</defs>
+<path fill="url(#bg)" d="M0 0h768v384H0z"/><path fill="url(#grid)" d="M0 0h768v384H0z"/>
+<path fill="none" stroke="#ff9145" opacity=".23" d="M52 318h664M24 356h720M384 288L56 384m328-96 328 96m-328-96-104 96m104-96 104 96"/>
+<text x="384" y="77" text-anchor="middle" fill="#fff2d6" font-family="monospace" font-size="46" font-weight="bold" letter-spacing="3">VYBEZ ARCADE</text>
+<g id="left" transform="translate(152 106)">
+ <path d="M16 0h148l16 16v83l14 17v102H0V116l16-17Z" fill="#492338" stroke="#ff9145" stroke-width="4"/>
+ <path d="M30 19h136v88H30z" fill="#14111b" stroke="#ff9145" stroke-width="3"/>
+ <path d="M60 71h18V58h15V44h20v13h19v12h-17v13H60Z" fill="#ff9145"/><path d="M76 58h14v11H76z" fill="#ffd390"/>
+ <path d="M13 120h170v35H13zM27 169h141v35H27z" fill="#171222"/>
+ <circle cx="142" cy="137" r="6" fill="#ff9145"/><circle cx="160" cy="137" r="6" fill="#ffd390"/>
+ <text x="97" y="191" text-anchor="middle" fill="#fff2d6" font-family="monospace" font-size="16" font-weight="bold">SLIPPER HERO</text>
+</g>
+<g transform="translate(422 106)">
+ <path d="M16 0h148l16 16v83l14 17v102H0V116l16-17Z" fill="#143849" stroke="#44eadb" stroke-width="4"/>
+ <path d="M30 19h136v88H30z" fill="#101825" stroke="#44eadb" stroke-width="3"/>
+ <path d="M60 52h10v-9h19v9h15v-9h19v9h10v16h-9v10h-10v9h-10v9H90v-9H80v-9H70V68H60Z" fill="#44eadb"/>
+ <path d="M13 120h170v35H13zM27 169h141v35H27z" fill="#111f2a"/>
+ <circle cx="142" cy="137" r="6" fill="#44eadb"/><circle cx="160" cy="137" r="6" fill="#bbfff6"/>
+ <text x="97" y="191" text-anchor="middle" fill="#fff2d6" font-family="sans-serif" font-size="16" font-weight="bold">ΑΠΩΘΗΜΕΝΟ</text>
+</g></svg>
