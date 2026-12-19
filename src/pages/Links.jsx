@@ -33,6 +33,15 @@ function Links() {
           <p className="links-tagline">Music · Beats · Podcast</p>
         </div>
 
+        <a className="links-game" href="https://play.blackvybez.gr/">
+          <img className="links-game-cover" src="/assets/uploads/slipper-hero-bio.webp" width="768" height="572" alt="" />
+          <span className="links-game-body">
+            <span className="links-game-title">SLIPPER HERO</span>
+            <span className="links-game-line">Εσύ μπορείς να νικήσεις τη Μάνα;</span>
+            <span className="links-game-cta"><Play size={16} aria-hidden="true" /> Παίξε δωρεάν</span>
+          </span>
+        </a>
+
         {interview && (
           <div className="links-actions">
             <a className="links-btn" href={interview.link} target="_blank" rel="noreferrer">
