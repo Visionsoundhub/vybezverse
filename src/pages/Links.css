@@ -181,3 +181,31 @@
   .links-name { font-size: 1.4rem; }
   .links-btn { padding: 0.85rem 1.25rem; font-size: 0.9rem; }
 }
+
+/* Featured game on the bio page */
+.links-game {
+  display: block;
+  width: 100%;
+  margin-bottom: 1.25rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+  text-decoration: none;
+  box-shadow: var(--shadow-print);
+}
+.links-game:hover { border-color: var(--accent); }
+.links-game:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.links-game-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  object-position: center 62%;
+}
+.links-game-body { display: grid; gap: .3rem; padding: .8rem 1rem .95rem; }
+.links-game-title { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; }
+.links-game-line { font-size: .95rem; }
+.links-game-cta { display: flex; align-items: center; gap: .35rem; margin-top: .2rem; color: var(--accent); font-weight: 700; }
