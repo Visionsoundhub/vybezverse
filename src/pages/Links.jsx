@@ -33,7 +33,7 @@ function Links() {
           <p className="links-tagline">Music · Beats · Podcast</p>
         </div>
 
-        <a className="links-game" href="https://vybez-arcade.shinyalbatross16.chatgpt.site/">
+        <a className="links-game" href="https://play.blackvybez.gr/?from=bio">
           <img className="links-game-cover" src="/assets/uploads/vybez-arcade-bio.svg" width="768" height="384" alt="" />
           <span className="links-game-body">
             <span className="links-game-title">VYBEZ ARCADE</span>
