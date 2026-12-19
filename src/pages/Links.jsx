@@ -37,7 +37,7 @@ function Links() {
           <img className="links-game-cover" src="/assets/uploads/vybez-arcade-bio.svg" width="768" height="384" alt="" />
           <span className="links-game-body">
             <span className="links-game-title">VYBEZ ARCADE</span>
-            <span className="links-game-line">Διάλεξε παιχνίδι: Slipper Hero ή Απωθημένο</span>
+            <span className="links-game-line">Διάλεξε παιχνίδι: Slipper Hero ή Stair Crush</span>
             <span className="links-game-cta"><Play size={16} aria-hidden="true" /> Παίξε δωρεάν</span>
           </span>
         </a>
