@@ -20,5 +20,5 @@
  <path d="M60 52h10v-9h19v9h15v-9h19v9h10v16h-9v10h-10v9h-10v9H90v-9H80v-9H70V68H60Z" fill="#44eadb"/>
  <path d="M13 120h170v35H13zM27 169h141v35H27z" fill="#111f2a"/>
  <circle cx="142" cy="137" r="6" fill="#44eadb"/><circle cx="160" cy="137" r="6" fill="#bbfff6"/>
- <text x="97" y="191" text-anchor="middle" fill="#fff2d6" font-family="sans-serif" font-size="16" font-weight="bold">ΑΠΩΘΗΜΕΝΟ</text>
+ <text x="97" y="191" text-anchor="middle" fill="#fff2d6" font-family="monospace" font-size="16" font-weight="bold">STAIR CRUSH</text>
 </g></svg>
