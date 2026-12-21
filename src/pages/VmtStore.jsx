@@ -167,6 +167,8 @@ function MyBeats({ onClose, onUpgrade, busy }) {
 // «Ράψε πάνω του»: γράφει 20″ φωνή από το μικρόφωνο ενώ παίζει το beat και τα ξαναπαίζει μαζί.
 // Η φωνή μένει μόνο στο browser του επισκέπτη, δεν ανεβαίνει πουθενά.
 const REC_SECONDS = 20;
+// Προσωρινά κλειστό (22/12/2026, δεν δουλεύει καλά). true = ξανανοίγει παντού.
+const REC_ENABLED = false;
 // Περιμένει ένα event του audio (με όριο χρόνου, για να μην κολλήσει ποτέ).
 const once = (el, ev, ms = 4000) => new Promise((res) => {
   const done = () => { el.removeEventListener(ev, done); res(); };
@@ -828,11 +830,11 @@ export default function VmtStore() {
               <div className="vmt-desk"><Waveform peaks={hero.peaks} progress={current?.title === hero.title ? progress : 0} onSeek={(f) => seek(hero, f)} /></div>
               <div className="vmt-actions">
                 <button className="vmt-buy" onClick={() => openLicenses(hero)}>{t.buyFrom(fromPrice(hero))}</button>
-                <button className="vmt-ghost" onClick={() => { stop(); setRecBeat(hero); }}><Mic size={16} /> {t.rec.title}</button>
+                {REC_ENABLED && (<button className="vmt-ghost" onClick={() => { stop(); setRecBeat(hero); }}><Mic size={16} /> {t.rec.title}</button>)}
                 <ShareButton beat={hero} />
                 {hero.status !== 'sold' && <HeartButton beat={hero} likes={likes} big />}
               </div>
-              <p className="vmt-hint vmt-rec-hint">{t.rec.hint}</p>
+              {REC_ENABLED && (<p className="vmt-hint vmt-rec-hint">{t.rec.hint}</p>)}
               {linked && (linked.tags || []).length > 0 && (
                 <div className="vmt-chips">{[...new Set([...(linked.tags || []), ...(linked.mood || []).map(t.mood)])].map((x) => <span key={x}>#{x}</span>)}</div>
               )}
@@ -924,7 +926,7 @@ export default function VmtStore() {
               <div className="vmt-actions">
                 <button className="vmt-buy" onClick={() => openLicenses(feedBeat)}>{t.wantThis}</button>
                 <button className="vmt-ghost" onClick={nextInFeed}>{t.next} <SkipForward size={16} /></button>
-                <button className="vmt-ghost" onClick={() => { stop(); setRecBeat(feedBeat); }}><Mic size={16} /> {t.rec.short}</button>
+                {REC_ENABLED && (<button className="vmt-ghost" onClick={() => { stop(); setRecBeat(feedBeat); }}><Mic size={16} /> {t.rec.short}</button>)}
               </div>
             </div>
           </div>
@@ -989,7 +991,7 @@ export default function VmtStore() {
                     ) : (
                       <>
                         <HeartButton beat={b} likes={likes} />
-                        <button className="vmt-row-mic" onClick={() => { stop(); setRecBeat(b); }} aria-label={t.rec.title}><Mic size={18} /></button>
+                        {REC_ENABLED && (<button className="vmt-row-mic" onClick={() => { stop(); setRecBeat(b); }} aria-label={t.rec.title}><Mic size={18} /></button>)}
                         <ShareButton beat={b} small />
                         <button className="vmt-ghost vmt-price-btn" onClick={(e) => { e.stopPropagation(); openLicenses(b); }}>{fromPrice(b)}</button>
                       </>
@@ -1123,7 +1125,7 @@ export default function VmtStore() {
         </div>
       )}
 
-      {recBeat && (
+      {REC_ENABLED && recBeat && (
         <div className="vmt-modal" onClick={() => setRecBeat(null)}>
           <div className="vmt-sheet narrow" onClick={(e) => e.stopPropagation()}>
             <button className="vmt-close" onClick={() => setRecBeat(null)} aria-label={t.close}><X /></button>
