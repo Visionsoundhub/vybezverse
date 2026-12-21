@@ -107,7 +107,7 @@ export default function VmtLegal() {
           <h2>Απόρρητο</h2>
           <h3>Τι κρατάμε</h3>
           <ul>
-            <li><strong>Account:</strong> email, όνομα και τις αγορές σου, για να βλέπεις τα beats σου και να μετράει η έκπτωση VIP.</li>
+            <li><strong>Account:</strong> email, όνομα και τις αγορές σου, για να βλέπεις τα beats σου και να μετράει η έκπτωση VIP. Νέα beats και προσφορές σου στέλνουμε μόνο αν τσεκάρεις το κουτάκι στην εγγραφή. Φεύγεις με ένα κλικ από κάθε email.</li>
             <li><strong>Αγορές:</strong> email, beat, άδεια, ποσό και χώρα. Τα στοιχεία της κάρτας τα βλέπει μόνο η Polar.</li>
             <li><strong>Newsletter:</strong> μόνο το email σου, αν γραφτείς. Φεύγεις με ένα κλικ από κάθε email.</li>
             <li><strong>Δωρεάν MP3:</strong> email, ποιο beat ζήτησες και από πού ήρθες (π.χ. YouTube). Σου στέλνουμε το link και, επειδή το δέχτηκες, νέα beats και προσφορές. Φεύγεις με ένα κλικ από κάθε email.</li>

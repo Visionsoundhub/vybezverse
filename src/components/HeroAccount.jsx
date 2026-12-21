@@ -18,6 +18,7 @@ export default function HeroAccount() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
+  const [marketing, setMarketing] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -63,7 +64,7 @@ export default function HeroAccount() {
     setLoading(true);
     try {
       if (isLogin) await login(email, password);
-      else await signup(email, password, name);
+      else await signup(email, password, name, marketing);
     } catch (err) {
       console.error(err);
       setError('Υπήρξε ένα πρόβλημα. Προσπάθησε ξανά.');
@@ -127,6 +128,12 @@ export default function HeroAccount() {
             )}
             <input type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required />
             <input type="password" placeholder="Κωδικός" value={password} onChange={e => setPassword(e.target.value)} required minLength="6" />
+            {!isLogin && (
+              <label className="ha-consent" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, lineHeight: 1.4, textAlign: 'left', cursor: 'pointer', opacity: .85 }}>
+                <input type="checkbox" checked={marketing} onChange={e => setMarketing(e.target.checked)} style={{ marginTop: 3, width: 16, height: 16, flex: 'none' }} />
+                <span>Θέλω να μαθαίνω με email για νέα beats και προσφορές. Φεύγω με ένα κλικ όποτε θέλω.</span>
+              </label>
+            )}
             <button type="submit" className="btn-primary ha-submit" disabled={loading}>
               {loading ? '...' : (isLogin ? 'Login' : 'Sign up')}
             </button>

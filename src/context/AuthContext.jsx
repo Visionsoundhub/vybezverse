@@ -31,7 +31,7 @@ export function AuthProvider({ children }) {
     return true;
   };
 
-  async function signup(email, password, name) {
+  async function signup(email, password, name, marketing = false) {
     const { auth, db, createUserWithEmailAndPassword, updateProfile, sendEmailVerification, doc, setDoc } = await loadFirebase();
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     // Επιβεβαίωση email: χωρίς αυτή δεν εμφανίζονται στο account οι αγορές beats με αυτό το email.
@@ -47,7 +47,11 @@ export function AuthProvider({ children }) {
         uid: userCredential.user.uid,
         email: email,
         name: name,
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
+        // Συγκατάθεση για διαφημιστικά email (κουτάκι στην εγγραφή, αρχικά ξετσέκαρο).
+        marketingOptIn: !!marketing,
+        marketingOptInAt: marketing ? new Date().toISOString() : null,
+        marketingOptInText: marketing ? 'Θέλω να μαθαίνω με email για νέα beats και προσφορές. Φεύγω με ένα κλικ όποτε θέλω.' : null
       });
     } catch (e) {
       console.error("Error saving user to DB", e);
