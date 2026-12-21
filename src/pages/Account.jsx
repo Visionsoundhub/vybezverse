@@ -88,6 +88,7 @@ function Account() {
   const [newUsername, setNewUsername] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [updateMessage, setUpdateMessage] = useState('');
+  const [optIn, setOptIn] = useState('');  // '' | 'busy' | 'ok' | 'err'
   const [updateError, setUpdateError] = useState('');
 
   // Αγορές από account + Polar (ίδια πηγή με τη μπάρα VIP).
@@ -367,6 +368,29 @@ function Account() {
             <input type="password" placeholder="Νέος Κωδικός" value={newPassword} onChange={e => setNewPassword(e.target.value)} minLength="6" />
             <button type="submit" className="btn-primary">ΑΠΟΘΗΚΕΥΣΗ</button>
           </form>
+        </div>
+
+        <div className="account-card">
+          <div className="account-card-header">
+            <Ticket size={20} color="var(--accent)" />
+            <h2>Νέα beats στο email σου</h2>
+          </div>
+          <p style={{ opacity: .8, lineHeight: 1.5, marginTop: 0 }}>Μαθαίνεις πρώτος όταν βγαίνει νέο beat ή προσφορά. Φεύγεις με ένα κλικ από κάθε email.</p>
+          {optIn === 'ok' ? (
+            <div className="account-alert account-alert-success">Έγινε. Θα μαθαίνεις πρώτος.</div>
+          ) : (
+            <button type="button" className="btn-primary" disabled={optIn === 'busy' || !currentUser?.email}
+              onClick={async () => {
+                setOptIn('busy');
+                try {
+                  const r = await fetch('/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: currentUser.email, preference: 'beats', source: 'account_optin' }) });
+                  setOptIn(r.ok ? 'ok' : 'err');
+                } catch { setOptIn('err'); }
+              }}>
+              {optIn === 'busy' ? '...' : 'ΘΕΛΩ EMAIL ΓΙΑ ΝΕΑ BEATS'}
+            </button>
+          )}
+          {optIn === 'err' && <div className="account-alert account-alert-error">Κάτι δεν πήγε καλά. Δοκίμασε ξανά σε λίγο.</div>}
         </div>
       </div>
     </div>

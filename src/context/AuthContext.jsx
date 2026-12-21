@@ -57,6 +57,11 @@ export function AuthProvider({ children }) {
       console.error("Error saving user to DB", e);
     }
 
+    // Συγκατάθεση στην εγγραφή → λίστα email νέων beats (Resend, διαγραφή με ένα κλικ σε κάθε email).
+    if (marketing) {
+      try { await fetch('/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, preference: 'beats', source: 'account_signup' }) }); } catch (e) { console.error(e); }
+    }
+
     // Force context update by re-setting user with new displayName
     setCurrentUser({ ...userCredential.user, displayName: name });
     return userCredential;
