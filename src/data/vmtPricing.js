@@ -39,6 +39,12 @@ export const PROMOS = {
   },
 };
 
+// Προσφορά τέλους χρόνου μόνο για συνδρομητές (απόφαση Θοδωρή 22/12/2026): κάθε WAV με σταθερή τιμή.
+// Δεν αθροίζεται με 2+1, VIP ή άλλη έκπτωση: ο πελάτης παίρνει όποιο βγαίνει φθηνότερο. end = πρώτη στιγμή που ΔΕΝ ισχύει.
+export const SUBSCRIBER_OFFER = { id: 'xmas26', wav: 1499, start: '2026-12-28T00:00:00+02:00', end: '2027-01-01T00:00:00+02:00' };
+export const subscriberOfferActive = (now = new Date()) => now >= new Date(SUBSCRIBER_OFFER.start) && now < new Date(SUBSCRIBER_OFFER.end);
+export const offerPrice = (beat, lic) => (lic === 'wav' ? Math.min(priceFor(beat, lic), SUBSCRIBER_OFFER.wav) : priceFor(beat, lic));
+
 export const slugOf = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
 // Ποιες άδειες μπορούν να μπουν στο καλάθι για κάθε beat (όσες έχουν αρχεία).
@@ -77,7 +83,7 @@ export function discountPercent(beatCount = 0, now = new Date(), firstEligible =
 }
 
 // items: [{ slug, license }]. Επιστρέφει γραμμές, δώρα, έκπτωση και σύνολο σε λεπτά.
-export function priceCart(items, beatCount = 0, now = new Date(), firstEligible = false) {
+export function priceCart(items, beatCount = 0, now = new Date(), firstEligible = false, subscriber = false) {
   // Ένα beat μία φορά: αν έρθει δύο φορές, κρατάμε την τελευταία άδεια.
   const unique = [...new Map(items.map((it) => [it.slug, it])).values()];
   const lines = unique
@@ -99,6 +105,12 @@ export function priceCart(items, beatCount = 0, now = new Date(), firstEligible 
   const afterBundle = lines.reduce((s, l) => s + (l.free ? 0 : l.price), 0);
   const { percent, reason } = discountPercent(beatCount, now, firstEligible);
   const discount = Math.round((afterBundle * percent) / 100);
+  const total = afterBundle - discount;
+  if (subscriber && subscriberOfferActive(now)) {
+    const own = lines.map((l) => ({ ...l, free: false, price: offerPrice(beatBySlug(l.slug), l.license) }));
+    const sum = own.reduce((s, l) => s + l.price, 0);
+    if (sum < total) return { lines: own, subtotal: sum, bundleSaving: 0, percent: 0, reason: 'subscriber', discount: 0, total: sum };
+  }
   return {
     lines,
     subtotal,
@@ -106,7 +118,7 @@ export function priceCart(items, beatCount = 0, now = new Date(), firstEligible 
     percent,
     reason,
     discount,
-    total: afterBundle - discount,
+    total,
   };
 }
 

@@ -1,3 +1,4 @@
+import { saveOffer } from '../utils/useSubscriberOffer';
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 // Το Firebase (548KB) φορτώνει ΜΕΤΑ το πρώτο βάψιμο της σελίδας, όχι πριν.
@@ -62,7 +63,7 @@ export function AuthProvider({ children }) {
 
     // Συγκατάθεση στην εγγραφή → λίστα email νέων beats (Resend, διαγραφή με ένα κλικ σε κάθε email).
     if (marketing) {
-      try { await fetch('/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, preference: 'beats', source: 'account_signup' }) }); } catch (e) { console.error(e); }
+      try { const r = await fetch('/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, preference: 'beats', source: 'account_signup' }) }); saveOffer((await r.json().catch(() => ({}))).offer); } catch (e) { console.error(e); }
     }
 
     // Force context update by re-setting user with new displayName

@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { saveOffer } from '../utils/useSubscriberOffer';
+import { subscriberOfferActive } from '../data/vmtPricing';
 import { IN_APP, authMessage, googleMessage } from '../utils/authHelp';
 import { updateProfile, updatePassword } from 'firebase/auth';
 import { useNavigate } from 'react-router-dom';
@@ -228,7 +230,7 @@ function Account() {
             {!isLogin && (
               <label className="account-consent" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, lineHeight: 1.4, textAlign: 'left', cursor: 'pointer', opacity: .85 }}>
                 <input type="checkbox" checked={marketing} onChange={e => setMarketing(e.target.checked)} style={{ marginTop: 3, width: 16, height: 16, flex: 'none' }} />
-                <span>Θέλω να μαθαίνω με email για νέα beats και προσφορές. Φεύγω με ένα κλικ όποτε θέλω.</span>
+                <span>{subscriberOfferActive() && <strong>Πάρε κάθε WAV με 14,99€ μέχρι 31/12. </strong>}Θέλω να μαθαίνω με email για νέα beats και προσφορές. Φεύγω με ένα κλικ όποτε θέλω.</span>
               </label>
             )}
             {error && <div role="alert" className="account-alert account-alert-error" style={{ margin: 0 }}>{error}</div>}
@@ -392,15 +394,16 @@ function Account() {
             <Ticket size={20} color="var(--accent)" />
             <h2>Νέα beats στο email σου</h2>
           </div>
-          <p style={{ opacity: .8, lineHeight: 1.5, marginTop: 0 }}>Μαθαίνεις πρώτος όταν βγαίνει νέο beat ή προσφορά. Φεύγεις με ένα κλικ από κάθε email.</p>
+          <p style={{ opacity: .8, lineHeight: 1.5, marginTop: 0 }}>{subscriberOfferActive() ? 'Γράψου τώρα και πάρε κάθε WAV με 14,99€, μέχρι 31/12. ' : ''}Μαθαίνεις πρώτος όταν βγαίνει νέο beat ή προσφορά. Φεύγεις με ένα κλικ από κάθε email.</p>
           {optIn === 'ok' ? (
-            <div className="account-alert account-alert-success">Έγινε. Θα μαθαίνεις πρώτος.</div>
+            <div className="account-alert account-alert-success">{subscriberOfferActive() ? <>Έγινε. Κάθε WAV είναι τώρα 14,99€ για εσένα, μέχρι 31/12. <a href="/beats">Δες τα beats</a></> : 'Έγινε. Θα μαθαίνεις πρώτος.'}</div>
           ) : (
             <button type="button" className="btn-primary" disabled={optIn === 'busy' || !currentUser?.email}
               onClick={async () => {
                 setOptIn('busy');
                 try {
                   const r = await fetch('/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: currentUser.email, preference: 'beats', source: 'account_optin' }) });
+                  if (r.ok) saveOffer((await r.json().catch(() => ({}))).offer);
                   setOptIn(r.ok ? 'ok' : 'err');
                 } catch { setOptIn('err'); }
               }}>

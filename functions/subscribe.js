@@ -1,4 +1,6 @@
 import { whereFrom, placeContact } from '../src/utils/resendContact.js';
+import { subscriberOfferActive } from '../src/data/vmtPricing';
+import { offerKey } from '../src/utils/offerServer.js';
 import { notifyNewSubscriber } from '../src/utils/notifySubscriber.js';
 export async function onRequestPost(context) {
   try {
@@ -70,7 +72,7 @@ export async function onRequestPost(context) {
 
     // 5. Success response
     return new Response(
-      JSON.stringify({ success: true, subscriber: resData, placed }),
+      JSON.stringify({ success: true, subscriber: resData, placed, offer: subscriberOfferActive() ? await offerKey(env) : undefined }),
       { status: 200, headers: { 'Content-Type': 'application/json' } }
     );
 

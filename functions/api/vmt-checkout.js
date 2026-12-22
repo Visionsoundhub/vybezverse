@@ -4,6 +4,7 @@
 import { priceCart } from '../../src/data/vmtPricing';
 import { json, userFromRequest, firestoreToken, licensesByEmail, userDoc, countBeats, noPaidPolarOrders } from '../../src/utils/vmtServer';
 import { firstOrderActive } from '../../src/data/vmtPricing';
+import { validOffer } from '../../src/utils/offerServer';
 
 const CART_PRODUCT = '6fe3890a-0cde-4fe0-9068-b62c4c3ef61c'; // «VMT Beats» στο Polar
 const MAX_ITEMS = 20;
@@ -33,7 +34,7 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
-  const cart = priceCart(items, beatCount, new Date(), firstEligible);
+  const cart = priceCart(items, beatCount, new Date(), firstEligible, await validOffer(env, body.offer));
   if (!cart.lines.length) return json({ error: 'Κανένα διαθέσιμο beat στο καλάθι.' }, 400);
   if (cart.total < 50) return json({ error: 'Το σύνολο είναι πολύ μικρό.' }, 400);
 

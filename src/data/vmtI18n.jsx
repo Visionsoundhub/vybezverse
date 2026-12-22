@@ -78,6 +78,11 @@ const el = {
     needConsent: 'Τσέκαρε πρώτα το κουτάκι.',
     fail: 'Κάτι πήγε στραβά, δοκίμασε ξανά.',
   },
+  subOffer: {
+    on: 'WAV 14,99€ για εσένα', onText: 'Η τιμή συνδρομητή είναι ενεργή σε κάθε beat, μέχρι 31/12 τα μεσάνυχτα.',
+    off: 'Κάθε WAV 14,99€', offText: 'Μόνο για όσους είναι στη λίστα email, μέχρι 31/12. Γράψου και η τιμή αλλάζει αμέσως.', cta: 'Γράψου',
+    note: 'Τιμή συνδρομητή, μέχρι 31/12', news: 'Γράψου τώρα και πάρε κάθε WAV με 14,99€, μέχρι 31/12.', ok: 'Μέσα είσαι. Κάθε WAV είναι τώρα 14,99€ για εσένα, μέχρι 31/12.',
+  },
   news: {
     ok: 'Μέσα είσαι. Θα ακούς πρώτος τα νέα beats.',
     fail: 'Κάτι πήγε στραβά, δοκίμασε ξανά.',
@@ -243,6 +248,11 @@ const en = {
     ok: 'Sent. Check your email (and spam) for the link.',
     needConsent: 'Tick the box first.',
     fail: 'Something went wrong, try again.',
+  },
+  subOffer: {
+    on: 'WAV for €14.99, just for you', onText: 'Your subscriber price is on for every beat, until Dec 31, midnight Athens time.',
+    off: 'Any WAV for €14.99', offText: 'Only for people on the email list, until Dec 31. Sign up and the price changes right away.', cta: 'Sign up',
+    note: 'Subscriber price, until Dec 31', news: 'Sign up now and get any WAV for €14.99, until Dec 31.', ok: "You're in. Every WAV is now €14.99 for you, until Dec 31.",
   },
   news: {
     ok: "You're in. You'll hear the new beats first.",

@@ -5,7 +5,8 @@ import beatsData from '../data/beats.json';
 import { useAuth } from '../context/AuthContext';
 import LoyaltyProgressBar from '../components/LoyaltyProgressBar';
 import useBeatPurchases from '../utils/useBeatPurchases';
-import { priceCart, licensesFor, slugOf, PROMOS, afterOffers, priceFor, isArchive, firstOrderActive } from '../data/vmtPricing';
+import { priceCart, licensesFor, slugOf, PROMOS, afterOffers, priceFor, isArchive, firstOrderActive, offerPrice, subscriberOfferActive } from '../data/vmtPricing';
+import useSubscriberOffer, { saveOffer } from '../utils/useSubscriberOffer';
 import useVmtLikes from '../utils/useVmtLikes';
 import { VMT_TEXT, langFromPath, beatsBase, otherLangPath } from '../data/vmtI18n';
 
@@ -388,7 +389,8 @@ function HeartButton({ beat, likes, big = false }) {
 }
 
 function Newsletter() {
-  const { lang, t: { news: t } } = useVmt();
+  const { lang, t: { news: t, subOffer } } = useVmt();
+  const offerOpen = subscriberOfferActive();
   const [email, setEmail] = useState('');
   const [msg, setMsg] = useState('');
   const submit = async (e) => {
@@ -401,16 +403,18 @@ function Newsletter() {
         body: JSON.stringify({ email, preference: 'beats_news', source: 'vmt_store' }),
       });
       const d = await r.json().catch(() => ({}));
-      setMsg(r.ok && (d.success || d.emailCaptured) ? t.ok : (lang === 'en' ? t.fail : (d.error || t.fail)));
+      if (r.ok) saveOffer(d.offer);
+      setMsg(r.ok && (d.success || d.emailCaptured) ? (d.offer ? subOffer.ok : t.ok) : (lang === 'en' ? t.fail : (d.error || t.fail)));
       if (r.ok) setEmail('');
     } catch {
       setMsg(t.net);
     }
   };
   return (
-    <section className="vmt-news">
+    <section className="vmt-news" id="news">
       <Bar>NEWSLETTER</Bar>
       <h2>{t.title}</h2>
+      {offerOpen && !msg && <p><strong>{subOffer.news}</strong></p>}
       <p>{t.text}</p>
       {msg ? <p>{msg}</p> : (
         <form onSubmit={submit}>
@@ -504,7 +508,10 @@ export default function VmtStore() {
   const { lang, t, base, pathname } = useVmt();
   const money = t.money;
   // «από 19,99€» ή «από 14,99€» για beat από το αρχείο
-  const fromPrice = (b) => money(priceFor(b, 'mp3'));
+  // Προσφορά συνδρομητών: αλλάζει μόνο ό,τι δείχνουμε για το WAV, το ποσό το βγάζει πάντα ο server.
+  const subOffer = useSubscriberOffer();
+  const shown = (b, lic) => (subOffer.on ? offerPrice(b, lic) : priceFor(b, lic));
+  const fromPrice = (b) => money(Math.min(shown(b, 'mp3'), shown(b, 'wav')));
   const all = beatsData.beatslist;
   const { currentUser } = useAuth();
   const { beatCount, firstEligible } = useBeatPurchases();
@@ -652,7 +659,7 @@ export default function VmtStore() {
     setCart((c) => [...c.filter((x) => x.slug !== slug), { slug, license }]);
   };
   const removeFromCart = (slug) => setCart((c) => c.filter((x) => x.slug !== slug));
-  const priced = priceCart(cart, beatCount, new Date(), firstEligible);
+  const priced = priceCart(cart, beatCount, new Date(), firstEligible, subOffer.on);
   // Ό,τι δεν είναι πια διαθέσιμο (πουλήθηκε, άλλαξε) φεύγει μόνο του από το καλάθι.
   useEffect(() => {
     const ok = new Set(priced.lines.map((l) => `${l.slug}:${l.license}`));
@@ -709,7 +716,7 @@ export default function VmtStore() {
     try {
       const headers = { 'Content-Type': 'application/json' };
       if (currentUser) headers.Authorization = `Bearer ${await currentUser.getIdToken()}`;
-      const r = await fetch('/api/vmt-checkout', { method: 'POST', headers, body: JSON.stringify({ items }) });
+      const r = await fetch('/api/vmt-checkout', { method: 'POST', headers, body: JSON.stringify({ items, offer: subOffer.on ? subOffer.key : undefined }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.url) throw new Error(lang === 'en' ? t.payFail : (d.error || t.payFail));
       stop();
@@ -846,7 +853,7 @@ export default function VmtStore() {
             {LICENSES.filter((l) => licensesFor(linked).includes(l.key)).map((l) => (
               <button key={l.key} className={`vmt-beat-lic-card ${l.featured ? 'feat' : ''}`} onClick={() => openLicenses(linked)}>
                 <span className="vmt-beat-lic-name">{l.name}</span>
-                <strong>{money(priceFor(linked, l.key))}</strong>
+                <strong>{money(shown(linked, l.key))}</strong>
                 <small>{t.lic[l.key][1]}</small>
               </button>
             ))}
@@ -871,6 +878,14 @@ export default function VmtStore() {
           </div>
           <Link to={base} className="vmt-ghost vmt-more">{t.seeAll}</Link>
         </section>
+      )}
+
+      {subscriberOfferActive() && (
+        <div className="vmt-first vmt-suboffer">
+          <strong>{subOffer.on ? t.subOffer.on : t.subOffer.off}</strong>
+          <span>{subOffer.on ? t.subOffer.onText : t.subOffer.offText}</span>
+          {!subOffer.on && <button className="vmt-ghost" onClick={() => document.getElementById('news')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>{t.subOffer.cta}</button>}
+        </div>
       )}
 
       {firstOrderActive() && (!currentUser || firstEligible) && !linked && (
@@ -1023,8 +1038,8 @@ export default function VmtStore() {
             <div key={l.key} className={`vmt-lic-card ${l.featured ? 'feat' : ''}`}>
               {l.featured && <span className="vmt-ribbon">{t.ribbon}</span>}
               <h3>{l.name}</h3>
-              {l.note && <p className="vmt-lic-note">{t.licNote(money(priceFor(null, 'wav') - priceFor(null, 'mp3')))}</p>}
-              <p className="vmt-price">{money(priceFor(null, l.key))}</p>
+              {l.note && <p className="vmt-lic-note">{subOffer.on ? t.subOffer.note : t.licNote(money(priceFor(null, 'wav') - priceFor(null, 'mp3')))}</p>}
+              <p className="vmt-price">{money(shown(null, l.key))}</p>
               <ul>{t.lic[l.key].map((f) => <li key={f}><Check size={14} /> {f}</li>)}</ul>
             </div>
           ))}
@@ -1184,8 +1199,8 @@ export default function VmtStore() {
                   <div key={l.key} className={`vmt-lic-card ${l.featured ? 'feat' : ''}`}>
                     {l.featured && <span className="vmt-ribbon">{t.ribbon}</span>}
                     <h3>{l.name}</h3>
-              {l.note && <p className="vmt-lic-note">{t.licNote(money(priceFor(licenseBeat, 'wav') - priceFor(licenseBeat, 'mp3')))}</p>}
-                    <p className="vmt-price">{money(priceFor(licenseBeat, l.key))}</p>
+              {l.note && <p className="vmt-lic-note">{subOffer.on ? t.subOffer.note : t.licNote(money(priceFor(licenseBeat, 'wav') - priceFor(licenseBeat, 'mp3')))}</p>}
+                    <p className="vmt-price">{money(shown(licenseBeat, l.key))}</p>
                     <ul>{t.lic[l.key].map((f) => <li key={f}><Check size={14} /> {f}</li>)}</ul>
                     {can ? (
                       <div className="vmt-lic-btns">
