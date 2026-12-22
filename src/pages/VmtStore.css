@@ -665,3 +665,8 @@ html:has(.vmt) { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (max-width: 720px) { .vmt-list-tools input { font-size: 16px; } }
 
 .vmt-news-consent { flex-basis: 100%; margin: 4px 0 0; }
+
+/* Newsletter: το κουτάκι συγκατάθεσης έπαιρνε το πλάτος του πεδίου email και έσπρωχνε το κείμενο. */
+.vmt-news form .vmt-news-consent { flex: 1 1 100%; display: flex; align-items: flex-start; gap: 10px; }
+.vmt-news form .vmt-news-consent input[type="checkbox"] { flex: 0 0 18px; width: 18px; min-width: 0; height: 18px; padding: 0; margin: 2px 0 0; }
+.vmt-news form .vmt-news-consent span { flex: 1 1 auto; min-width: 0; }
