@@ -2,6 +2,7 @@
 // POST: ο επισκέπτης δίνει email + συγκατάθεση. Μπαίνει στη λίστα (Resend), γράφεται στο
 //       vmt_free (Firestore, για να μετράμε πηγές) και του έρχεται email με link λήψης.
 // GET:  το link του email. Ελέγχει την υπογραφή και δίνει το tagged MP3 ως κατέβασμα.
+import { whereFrom, placeContact } from '../../src/utils/resendContact.js';
 import beatsData from '../../src/data/beats.json';
 import { slugOf } from '../../src/data/vmtPricing';
 import { json, sign, firestoreToken } from '../../src/utils/vmtServer';
@@ -97,7 +98,7 @@ export async function onRequestPost({ request, env }) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.RESEND_API_KEY}` },
       body: JSON.stringify({ email, first_name: 'vmt_free', last_name: `${from} ${slug}`.slice(0, 60), unsubscribed: false }),
-    }),
+    }).then(() => placeContact(env, email, whereFrom(request, lang))),
     firestoreToken(env).then((token) => fetch(`https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/vmt_free`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },

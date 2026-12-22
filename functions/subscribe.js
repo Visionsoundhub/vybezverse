@@ -1,3 +1,4 @@
+import { whereFrom, placeContact } from '../src/utils/resendContact.js';
 import { notifyNewSubscriber } from '../src/utils/notifySubscriber.js';
 export async function onRequestPost(context) {
   try {
@@ -63,11 +64,13 @@ export async function onRequestPost(context) {
     }
 
     // 4b. Ειδοποίηση στο support (μόνο για καινούριες εγγραφές, όχι δοκιμές)
-    if (source !== 'claude_test') await notifyNewSubscriber(env, email.trim(), source || 'website');
+    const where = whereFrom(request, body.lang);
+    const placed = await placeContact(env, email.trim(), where);
+    if (source !== 'claude_test') await notifyNewSubscriber(env, email.trim(), source || 'website', where);
 
     // 5. Success response
     return new Response(
-      JSON.stringify({ success: true, subscriber: resData }),
+      JSON.stringify({ success: true, subscriber: resData, placed }),
       { status: 200, headers: { 'Content-Type': 'application/json' } }
     );
 

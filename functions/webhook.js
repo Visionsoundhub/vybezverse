@@ -1,3 +1,4 @@
+import { placeContact } from '../src/utils/resendContact.js';
 import { askGemini } from '../src/utils/askGemini.js';
 import freeBeatsData from '../src/data/free_beats.json';
 import { buildVybezBotPrompt } from '../src/data/vybezBotPrompt';
@@ -228,6 +229,8 @@ async function handleMetaMessage(senderId, messageText, pageAccessToken, env) {
 
           if (mlRes.ok) {
             console.log(`Subscribed ${email} via Meta Webhook to Resend.`);
+            // Το αίτημα έρχεται από τη Meta, άρα η χώρα του επισκέπτη δεν φαίνεται. Το bot μιλάει ελληνικά.
+            await placeContact(env, email.trim(), { country: '', lang: 'el' });
           } else {
             const mlErr = await mlRes.json();
             console.error('Resend API returned error in webhook:', mlErr);
