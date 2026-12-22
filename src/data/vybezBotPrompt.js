@@ -1,6 +1,7 @@
 import beatsData from './beats.json';
 import releasesData from './releases.json';
 import { LICENSE_TIERS, LEASING_EXPLAINER } from './licenseTiers';
+import { slugOf, priceFor, licensesFor, LICENSE_NAMES, LICENSE_PRICES, euro } from './vmtPricing';
 import { LOYALTY_TIERS } from './loyaltyTiers';
 
 // Single source of truth for the VybezBot system prompt.
@@ -20,11 +21,17 @@ import { LOYALTY_TIERS } from './loyaltyTiers';
 // customer by the purchase webhook and shown only on that customer's
 // account page, so the bot has nothing to leak.
 
+// Διαβάζει τον ίδιο κατάλογο με το beat store (beats.json): κάθε νέο beat φαίνεται αυτόματα στο επόμενο deploy.
 function formatBeats() {
-  const beats = beatsData.beatslist || [];
+  const beats = (beatsData.beatslist || []).filter((b) => b.title && (b.status || 'available') === 'available');
   if (!beats.length) return '(Δεν υπάρχουν διαθέσιμα beats αυτή τη στιγμή.)';
   return beats
-    .map((b) => `- "${b.title}", Στυλ: ${b.category}, BPM: ${b.bpm}, Key: ${b.key}, από ${b.price}, Link: ${b.checkoutUrl}`)
+    .map((b) => {
+      const lic = licensesFor(b);
+      const from = lic.length ? euro(Math.min(...lic.map((k) => priceFor(b, k)))) : '';
+      const style = [...(b.tags || []), ...(b.mood || [])].slice(0, 5).join(', ');
+      return `- "${b.title}"${style ? `, Στυλ: ${style}` : ''}${b.bpm ? `, BPM: ${b.bpm}` : ''}${b.key ? `, Key: ${b.key}` : ''}${from ? `, από ${from}` : ''}${lic.length ? ` (άδειες: ${lic.map((k) => LICENSE_NAMES[k]).join(', ')})` : ''}, Σελίδα: https://blackvybez.gr/beats/${slugOf(b.title)}`;
+    })
     .join('\n');
 }
 
@@ -51,10 +58,9 @@ function formatReleases() {
 }
 
 function formatLicenses() {
-  return LICENSE_TIERS.map((t) => {
-    const how = t.action === 'checkout' ? 'άμεση αγορά από το site' : 'κατόπιν συνεννόησης μέσω email';
-    return `- ${t.name}: ${t.price} (${how}), ${t.features.join('. ')}.`;
-  }).join('\n');
+  const vmt = Object.keys(LICENSE_PRICES).map((k) => `- ${LICENSE_NAMES[k]}: ${euro(LICENSE_PRICES[k])} (άμεση αγορά από τη σελίδα του beat)`);
+  const extra = LICENSE_TIERS.filter((t) => t.action !== 'checkout' && !LICENSE_NAMES[t.name.toLowerCase()]).map((t) => `- ${t.name}: ${t.price} (κατόπιν συνεννόησης μέσω email), ${t.features.join('. ')}.`);
+  return [...vmt, ...extra].join('\n');
 }
 
 function formatLoyalty() {
