@@ -15,6 +15,21 @@ export function loadFirebase() {
   return fbPromise;
 }
 
+// Συγκατάθεση για διαφημιστικά email. Ο επισκέπτης διαλέγει ναι ή όχι στην εγγραφή, τίποτα δεν είναι προεπιλεγμένο.
+// Κρατάμε πότε και τι ακριβώς είδε. Η απάντηση μένει και στον browser, για όταν το παράθυρο της Google κλείνει τη σελίδα.
+export const CONSENT_TEXT = 'Να σου στέλνω email όταν βγαίνει νέο beat ή προσφορά; Ναι, στέλνε μου.';
+const CONSENT_KEY = 'vmt-mail-yes';
+const consentFields = (yes) => ({ marketingOptIn: !!yes, marketingOptInAt: yes ? new Date().toISOString() : null, marketingOptInText: yes ? CONSENT_TEXT : null });
+const pendingYes = () => { try { return localStorage.getItem(CONSENT_KEY) === '1'; } catch { return false; } };
+const setPending = (yes) => { try { if (yes) localStorage.setItem(CONSENT_KEY, '1'); else localStorage.removeItem(CONSENT_KEY); } catch { /* ιδιωτική περιήγηση */ } };
+async function joinList(email) {
+  try {
+    const r = await fetch('/subscribe', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, preference: 'beats', source: 'account_signup' }) });
+    if (r.ok) setPending(false);
+    saveOffer((await r.json().catch(() => ({}))).offer);
+  } catch (e) { console.error(e); }
+}
+
 // Λέει στον server ότι μόλις έγινε account: κρατάει από πού ήρθε (?from=…) και ειδοποιεί το support. Δεν μπλοκάρει την εγγραφή.
 async function announceAccount(user) {
   try {
@@ -31,9 +46,12 @@ async function ensureProfile(user) {
   try {
     const { db, doc, getDoc, setDoc } = await loadFirebase();
     const ref = doc(db, 'users', user.uid);
-    if ((await getDoc(ref)).exists() || signingUp) return;
-    await setDoc(ref, { uid: user.uid, email: user.email || '', name: user.displayName || '', createdAt: new Date(user.metadata.creationTime || Date.now()).toISOString() });
+    const exists = (await getDoc(ref)).exists();
+    if (signingUp) return;
+    if (exists) { if (pendingYes() && user.email) joinList(user.email); return; } // είπε ναι αλλά κόπηκε πριν γραφτεί στη λίστα
+    await setDoc(ref, { uid: user.uid, email: user.email || '', name: user.displayName || '', createdAt: new Date(user.metadata.creationTime || Date.now()).toISOString(), ...consentFields(pendingYes()) });
     announceAccount(user);
+    if (pendingYes() && user.email) joinList(user.email);
   } catch (e) { console.error(e); }
 }
 
@@ -76,10 +94,7 @@ export function AuthProvider({ children }) {
         email: email,
         name: name,
         createdAt: new Date().toISOString(),
-        // Συγκατάθεση για διαφημιστικά email (κουτάκι στην εγγραφή, αρχικά ξετσέκαρο).
-        marketingOptIn: !!marketing,
-        marketingOptInAt: marketing ? new Date().toISOString() : null,
-        marketingOptInText: marketing ? 'Θέλω να μαθαίνω με email για νέα beats και προσφορές. Φεύγω με ένα κλικ όποτε θέλω.' : null
+        ...consentFields(marketing)
       });
       announceAccount(userCredential.user);
     } catch (e) {
@@ -87,10 +102,8 @@ export function AuthProvider({ children }) {
     }
     signingUp = false;
 
-    // Συγκατάθεση στην εγγραφή → λίστα email νέων beats (Resend, διαγραφή με ένα κλικ σε κάθε email).
-    if (marketing) {
-      try { const r = await fetch('/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, preference: 'beats', source: 'account_signup' }) }); saveOffer((await r.json().catch(() => ({}))).offer); } catch (e) { console.error(e); }
-    }
+    // «Ναι» στην εγγραφή → λίστα email νέων beats (Resend, διαγραφή με ένα κλικ σε κάθε email).
+    if (marketing) await joinList(email);
 
     // Force context update by re-setting user with new displayName
     setCurrentUser({ ...userCredential.user, displayName: name });
@@ -112,7 +125,8 @@ export function AuthProvider({ children }) {
     await sendPasswordResetEmail(auth, email, { url: `${window.location.origin}/account` });
   }
 
-  async function loginWithGoogle() {
+  async function loginWithGoogle(marketing = false) {
+    setPending(marketing);
     const { auth, db, GoogleAuthProvider, signInWithPopup, doc, getDoc, setDoc } = await loadFirebase();
     const provider = new GoogleAuthProvider();
     const result = await signInWithPopup(auth, provider);
@@ -125,13 +139,15 @@ export function AuthProvider({ children }) {
           uid: result.user.uid,
           email: result.user.email,
           name: result.user.displayName,
-          createdAt: new Date().toISOString()
+          createdAt: new Date().toISOString(),
+          ...consentFields(marketing)
         });
         announceAccount(result.user);
       }
     } catch (e) {
       console.error("Error checking/saving Google user to DB", e);
     }
+    if (marketing && result.user.email) joinList(result.user.email);
     
     return result;
   }

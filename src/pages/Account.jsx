@@ -86,7 +86,8 @@ function Account() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
-  const [marketing, setMarketing] = useState(false);
+  const [mail, setMail] = useState(null);   // null = δεν απάντησε ακόμα, true/false = ναι/όχι στα email
+  const [askMail, setAskMail] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -140,15 +141,24 @@ function Account() {
     }
   };
 
+  // Στην εγγραφή απαντάει πρώτα αν θέλει email. Και τα δύο είναι δεκτά, αλλά πρέπει να διαλέξει.
+  const mailAnswered = () => {
+    if (isLogin || mail !== null) return true;
+    setAskMail(true);
+    document.getElementById('mail-q')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return false;
+  };
+
   const handleAuthSubmit = async (e) => {
     e.preventDefault();
+    if (!mailAnswered()) return;
     setError('');
     setLoading(true);
     try {
       if (isLogin) {
         await login(email, password);
       } else {
-        await signup(email, password, name, marketing);
+        await signup(email, password, name, mail === true);
       }
     } catch (err) {
       console.error(err);
@@ -170,10 +180,11 @@ function Account() {
   };
 
   const handleGoogleAuth = async () => {
+    if (!mailAnswered()) return;
     setError('');
     setLoading(true);
     try {
-      await loginWithGoogle();
+      await loginWithGoogle(!isLogin && mail === true);
     } catch (err) {
       console.error(err);
       setError(googleMessage(err));
@@ -213,6 +224,18 @@ function Account() {
             {isLogin ? 'Συνδέσου στο λογαριασμό σου.' : 'Δημιούργησε λογαριασμό για να έχεις τα beats σου σε ένα μέρος.'}
           </p>
 
+          {!isLogin && (
+            <div id="mail-q" className={`account-mailq${askMail && mail === null ? ' need' : ''}`} role="radiogroup" aria-labelledby="mail-q-t">
+              <p id="mail-q-t">Να σου στέλνω email όταν βγαίνει νέο beat ή προσφορά;</p>
+              <div>
+                {[[true, 'Ναι, στέλνε μου'], [false, 'Όχι τώρα']].map(([v, t]) => (
+                  <button key={t} type="button" role="radio" aria-checked={mail === v} className={mail === v ? 'on' : ''} onClick={() => { setMail(v); setAskMail(false); }}><i />{t}</button>
+                ))}
+              </div>
+              <small>{askMail && mail === null ? 'Διάλεξε ένα από τα δύο για να συνεχίσεις.' : subscriberOfferActive() ? 'Με το ναι παίρνεις κάθε WAV με 14,99€ μέχρι 31/12. Φεύγεις όποτε θες, με ένα κλικ.' : 'Φεύγεις όποτε θες, με ένα κλικ από κάθε email.'}</small>
+            </div>
+          )}
+
           <button onClick={handleGoogleAuth} disabled={loading} type="button" className="account-google-btn">
             <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="18" />
             Συνέχεια με Google
@@ -227,12 +250,6 @@ function Account() {
             )}
             <input type="email" placeholder="Email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required />
             <input type="password" placeholder={isLogin ? 'Κωδικός' : 'Κωδικός (6+ χαρακτήρες)'} autoComplete={isLogin ? 'current-password' : 'new-password'} value={password} onChange={e => setPassword(e.target.value)} required minLength="6" />
-            {!isLogin && (
-              <label className="account-consent" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, lineHeight: 1.4, textAlign: 'left', cursor: 'pointer', opacity: .85 }}>
-                <input type="checkbox" checked={marketing} onChange={e => setMarketing(e.target.checked)} style={{ marginTop: 3, width: 16, height: 16, flex: 'none' }} />
-                <span>{subscriberOfferActive() && <strong>Πάρε κάθε WAV με 14,99€ μέχρι 31/12. </strong>}Θέλω να μαθαίνω με email για νέα beats και προσφορές. Φεύγω με ένα κλικ όποτε θέλω.</span>
-              </label>
-            )}
             {error && <div role="alert" className="account-alert account-alert-error" style={{ margin: 0 }}>{error}</div>}
             {notice && <div role="status" className="account-alert account-alert-success" style={{ margin: 0 }}>{notice}</div>}
             <button type="submit" disabled={loading} className="btn-primary">
