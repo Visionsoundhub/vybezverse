@@ -8,3 +8,6 @@ createRoot(document.getElementById('root')).render(
     <App />
   </StrictMode>,
 )
+
+// Αλλάζει το όνομα του bundle όταν κάποιος κόμβος έχει κρατήσει χαλασμένο αντίγραφο.
+window.__BV_BUILD = "2026-12-22b";
