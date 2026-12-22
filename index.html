@@ -1,6 +1,27 @@
 <!doctype html>
 <html lang="el">
   <head>
+    <script>
+      // Αν ένα αρχείο της σελίδας δεν φορτώσει (π.χ. ανεβαίνει νέα έκδοση), το ξαναφέρνει χωρίς cache και ανοίγει ξανά τη σελίδα. Έως 4 φορές.
+      (function () {
+        var busy = 0;
+        function again(url) {
+          if (busy) return; busy = 1;
+          var n = 0; try { n = +(sessionStorage.getItem('bv_retry') || 0); sessionStorage.setItem('bv_retry', n + 1); } catch (e) { return; }
+          if (n >= 4) return;
+          setTimeout(function () {
+            var go = function () { location.reload(); };
+            if (url && window.fetch) fetch(url, { cache: 'reload' }).then(go, go); else go();
+          }, 1500 + n * 4000);
+        }
+        addEventListener('error', function (e) {
+          var t = e.target, u = t && (t.src || t.href);
+          if (t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK') && u && u.indexOf(location.origin + '/assets/') === 0) again(u);
+        }, true);
+        addEventListener('vite:preloadError', function () { again(''); });
+        addEventListener('load', function () { setTimeout(function () { if (!busy) try { sessionStorage.removeItem('bv_retry'); } catch (e) {} }, 6000); });
+      })();
+    </script>
     <meta charset="UTF-8" />
     <meta name="google-site-verification" content="X9bmAo7iaKuCjRqrCdr0uLt2gpiDOS1tXtIlZeLIzsk" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
