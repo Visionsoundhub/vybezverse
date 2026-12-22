@@ -509,6 +509,7 @@ function SalesToast() {
 export default function VmtStore() {
   const likes = useVmtLikes();
   const { lang, t, base, pathname } = useVmt();
+  const accountPath = lang === 'en' ? '/en/account' : '/account';
   const money = t.money;
   // «από 19,99€» ή «από 14,99€» για beat από το αρχείο
   // Προσφορά συνδρομητών: αλλάζει μόνο ό,τι δείχνουμε για το WAV, το ποσό το βγάζει πάντα ο server.
@@ -799,9 +800,9 @@ export default function VmtStore() {
           </Link>
           {currentUser
             ? <button className="vmt-top-link" onClick={() => setMineOpen(true)}>{t.myBeatsLink}</button>
-            : <a href={`/account?next=${base}`} className="vmt-top-link">{t.login}</a>}
+            : <a href={`${accountPath}?next=${base}`} className="vmt-top-link">{t.login}</a>}
           {currentUser && (
-            <a href="/account" className="vmt-top-cart vmt-top-account" aria-label={t.account} title={t.account}><User size={18} /></a>
+            <a href={accountPath} className="vmt-top-cart vmt-top-account" aria-label={t.account} title={t.account}><User size={18} /></a>
           )}
           <button className="vmt-top-cart" onClick={() => setCartOpen(true)} aria-label={t.cart}>
             <ShoppingCart size={18} />{priced.lines.length > 0 && <span>{priced.lines.length}</span>}
@@ -895,7 +896,7 @@ export default function VmtStore() {
         <div className="vmt-first">
           <strong>{t.firstTitle}</strong>
           <span>{currentUser ? t.firstIn : t.firstOut}</span>
-          {!currentUser && <a className="vmt-ghost" href={`/account?next=${base}`}>{t.loginOrSignup}</a>}
+          {!currentUser && <a className="vmt-ghost" href={`${accountPath}?next=${base}`}>{t.loginOrSignup}</a>}
         </div>
       )}
 
@@ -904,7 +905,7 @@ export default function VmtStore() {
       ) : (
         <div className="vmt-login">
           <p><strong>{t.loginPitchStrong}</strong>{t.loginPitch}</p>
-          <a className="vmt-ghost" href={`/account?next=${base}`}>{t.loginOrSignup}</a>
+          <a className="vmt-ghost" href={`${accountPath}?next=${base}`}>{t.loginOrSignup}</a>
         </div>
       )}
 
@@ -1164,7 +1165,7 @@ export default function VmtStore() {
             <h2>{thanks.length > 1 ? t.yoursMany : t.yoursOne(thanks[0])}</h2>
             <p className="vmt-trust">{t.thanksText}</p>
             <div className="vmt-actions">
-              <a className="vmt-buy" href="/account">{t.goMine}</a>
+              <a className="vmt-buy" href={accountPath}>{t.goMine}</a>
               <button className="vmt-ghost" onClick={() => setThanks(null)}>{t.backBeats}</button>
             </div>
           </div>

@@ -4,7 +4,9 @@ import { saveOffer } from '../utils/useSubscriberOffer';
 import { subscriberOfferActive } from '../data/vmtPricing';
 import { IN_APP, authMessage, googleMessage } from '../utils/authHelp';
 import { updateProfile, updatePassword } from 'firebase/auth';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { ACCOUNT_TEXT } from '../data/accountI18n';
+import { langFromPath, beatsBase } from '../data/vmtI18n';
 import { LogOut, Ticket, Music, AlertCircle, ShoppingBag, Heart, Play, Pause } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../firebase';
@@ -17,7 +19,7 @@ import { slugOf } from '../data/vmtPricing';
 import './Account.css';
 
 // Αγαπημένα beats (καρδιές από το store): ακρόαση εδώ, αγορά στη σελίδα του beat.
-function Favorites() {
+function Favorites({ t, base }) {
   const likes = useVmtLikes();
   const audio = useRef(null);
   const [playing, setPlaying] = useState('');
@@ -38,7 +40,7 @@ function Favorites() {
     <div className="account-card account-favs">
       <div className="account-card-header">
         <Heart size={20} color="var(--accent)" />
-        <h2>Αγαπημένα</h2>
+        <h2>{t.favs}</h2>
       </div>
       {!likes.ready ? null : list.length > 0 ? (
         <ul className="account-fav-list">
@@ -52,13 +54,13 @@ function Favorites() {
                 </button>
                 <img src={b.cover} alt="" loading="lazy" />
                 <div className="account-fav-main">
-                  <a href={`/beats/${slug}`}>{b.title}</a>
+                  <a href={`${base}/${slug}`}>{b.title}</a>
                   <span>{b.bpm} BPM · {b.key}</span>
                 </div>
-                <button className="account-fav-heart" onClick={() => likes.toggle(slug)} aria-label="Βγάλ' το από τα αγαπημένα" title="Βγάλ' το από τα αγαπημένα">
+                <button className="account-fav-heart" onClick={() => likes.toggle(slug)} aria-label={t.unfav} title={t.unfav}>
                   <Heart size={16} fill="currentColor" />
                 </button>
-                {sold ? <span className="account-fav-sold">SOLD</span> : <a className="btn-primary account-fav-buy" href={`/beats/${slug}`}>Αγορά</a>}
+                {sold ? <span className="account-fav-sold">SOLD</span> : <a className="btn-primary account-fav-buy" href={`${base}/${slug}`}>{t.buy}</a>}
               </li>
             );
           })}
@@ -66,8 +68,8 @@ function Favorites() {
       ) : (
         <div className="account-empty-state">
           <Heart size={36} opacity={0.5} />
-          <p>Πάτα την καρδιά σε όποιο beat σου αρέσει και θα το βρίσκεις εδώ.</p>
-          <a href="/beats" className="btn-outline" style={{ marginTop: 16, display: 'inline-block' }}>Δες τα beats</a>
+          <p>{t.favEmpty}</p>
+          <a href={base} className="btn-outline" style={{ marginTop: 16, display: 'inline-block' }}>{t.seeBeats}</a>
         </div>
       )}
     </div>
@@ -77,6 +79,11 @@ function Favorites() {
 function Account() {
   const { currentUser, logout, login, signup, loginWithGoogle, resetPassword, authLoading } = useAuth();
   const navigate = useNavigate();
+  const { pathname, search } = useLocation();
+  const lang = langFromPath(pathname);
+  const t = ACCOUNT_TEXT[lang];
+  const base = beatsBase(lang);
+  useEffect(() => { document.documentElement.lang = lang; return () => { document.documentElement.lang = 'el'; }; }, [lang]);
   const [userData, setUserData] = useState(null);
   const [discountCode, setDiscountCode] = useState(null);
 
@@ -135,7 +142,7 @@ function Account() {
   const handleLogout = async () => {
     try {
       await logout();
-      navigate('/');
+      navigate(lang === 'en' ? base : '/');
     } catch (e) {
       console.error(e);
     }
@@ -162,20 +169,20 @@ function Account() {
       }
     } catch (err) {
       console.error(err);
-      setError(authMessage(err));
+      setError(authMessage(err, lang));
     }
     setLoading(false);
   };
 
   const handleReset = async () => {
     setError(''); setNotice('');
-    if (!email.includes('@')) { setError('Γράψε πρώτα το email σου και πάτα ξανά «Ξέχασες τον κωδικό;».'); return; }
+    if (!email.includes('@')) { setError(t.needEmail); return; }
     try {
       await resetPassword(email.trim());
-      setNotice('Αν υπάρχει account με αυτό το email, σου στείλαμε link για νέο κωδικό. Κοίτα και στα ανεπιθύμητα.');
+      setNotice(t.resetSent);
     } catch (err) {
       console.error(err);
-      setError(authMessage(err));
+      setError(authMessage(err, lang));
     }
   };
 
@@ -187,7 +194,7 @@ function Account() {
       await loginWithGoogle(!isLogin && mail === true);
     } catch (err) {
       console.error(err);
-      setError(googleMessage(err));
+      setError(googleMessage(err, lang));
     }
     setLoading(false);
   };
@@ -203,12 +210,12 @@ function Account() {
       if (newPassword) {
         await updatePassword(currentUser, newPassword);
       }
-      setUpdateMessage('Το προφίλ ενημερώθηκε επιτυχώς!');
+      setUpdateMessage(t.saved);
       setNewUsername('');
       setNewPassword('');
     } catch (err) {
       console.error(err);
-      setUpdateError('Σφάλμα: ' + err.message);
+      setUpdateError(t.err + err.message);
     }
   };
 
@@ -219,53 +226,54 @@ function Account() {
     return (
       <div className="account-page container">
         <div className="account-auth-box">
-          <h2>{isLogin ? 'ΚΑΛΩΣ ΗΡΘΕΣ ΠΙΣΩ' : 'ΓΙΝΕ ΜΕΛΟΣ'}</h2>
+          <h2>{isLogin ? t.hLogin : t.hSign}</h2>
           <p className="account-auth-sub">
-            {isLogin ? 'Συνδέσου στο λογαριασμό σου.' : 'Δημιούργησε λογαριασμό για να έχεις τα beats σου σε ένα μέρος.'}
+            {isLogin ? t.sLogin : t.sSign}
           </p>
 
           {!isLogin && (
             <div id="mail-q" className={`account-mailq${askMail && mail === null ? ' need' : ''}`} role="radiogroup" aria-labelledby="mail-q-t">
-              <p id="mail-q-t">Να σου στέλνω email όταν βγαίνει νέο beat ή προσφορά;</p>
+              <p id="mail-q-t">{t.mailQ}</p>
               <div>
-                {[[true, 'Ναι, στέλνε μου'], [false, 'Όχι τώρα']].map(([v, t]) => (
-                  <button key={t} type="button" role="radio" aria-checked={mail === v} className={mail === v ? 'on' : ''} onClick={() => { setMail(v); setAskMail(false); }}><i />{t}</button>
+                {[[true, t.mailYes], [false, t.mailNo]].map(([v, txt]) => (
+                  <button key={txt} type="button" role="radio" aria-checked={mail === v} className={mail === v ? 'on' : ''} onClick={() => { setMail(v); setAskMail(false); }}><i />{txt}</button>
                 ))}
               </div>
-              <small>{askMail && mail === null ? 'Διάλεξε ένα από τα δύο για να συνεχίσεις.' : subscriberOfferActive() ? 'Με το ναι παίρνεις κάθε WAV με 14,99€ μέχρι 31/12. Φεύγεις όποτε θες, με ένα κλικ.' : 'Φεύγεις όποτε θες, με ένα κλικ από κάθε email.'}</small>
+              <small>{askMail && mail === null ? t.mailPick : subscriberOfferActive() ? t.mailOffer : t.mailNote}</small>
             </div>
           )}
 
           <button onClick={handleGoogleAuth} disabled={loading} type="button" className="account-google-btn">
             <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="18" />
-            Συνέχεια με Google
+            {t.google}
           </button>
-          {IN_APP && <p style={{ fontSize: 13, lineHeight: 1.45, opacity: .8, margin: '10px 0 0' }}>Αν η Google δεν ανοίξει μέσα από την εφαρμογή, γράψου με το email σου.</p>}
+          {IN_APP && <p style={{ fontSize: 13, lineHeight: 1.45, opacity: .8, margin: '10px 0 0' }}>{t.inApp}</p>}
 
-          <div className="account-divider"><span /> ή με Email <span /></div>
+          <div className="account-divider"><span /> {t.orEmail} <span /></div>
 
           <form onSubmit={handleAuthSubmit} className="account-form">
             {!isLogin && (
-              <input type="text" placeholder="Όνομα Καλλιτέχνη" value={name} onChange={e => setName(e.target.value)} required />
+              <input type="text" placeholder={t.artist} value={name} onChange={e => setName(e.target.value)} required />
             )}
             <input type="email" placeholder="Email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required />
-            <input type="password" placeholder={isLogin ? 'Κωδικός' : 'Κωδικός (6+ χαρακτήρες)'} autoComplete={isLogin ? 'current-password' : 'new-password'} value={password} onChange={e => setPassword(e.target.value)} required minLength="6" />
+            <input type="password" placeholder={isLogin ? t.pass : t.passNew} autoComplete={isLogin ? 'current-password' : 'new-password'} value={password} onChange={e => setPassword(e.target.value)} required minLength="6" />
             {error && <div role="alert" className="account-alert account-alert-error" style={{ margin: 0 }}>{error}</div>}
             {notice && <div role="status" className="account-alert account-alert-success" style={{ margin: 0 }}>{notice}</div>}
             <button type="submit" disabled={loading} className="btn-primary">
-              {loading ? 'Φόρτωση...' : (isLogin ? 'LOGIN' : 'SIGN UP')}
+              {loading ? t.busy : (isLogin ? t.login : t.signup)}
             </button>
           </form>
-          {isLogin && <button type="button" onClick={handleReset} style={{ background: 'none', border: 0, color: 'inherit', opacity: .8, textDecoration: 'underline', cursor: 'pointer', fontSize: 14, padding: '12px 0 0' }}>Ξέχασες τον κωδικό;</button>}
+          {isLogin && <button type="button" onClick={handleReset} style={{ background: 'none', border: 0, color: 'inherit', opacity: .8, textDecoration: 'underline', cursor: 'pointer', fontSize: 14, padding: '12px 0 0' }}>{t.forgot}</button>}
 
           <p className="account-legal">
-            Με τη σύνδεση ή την εγγραφή δέχεσαι τους <a href="/beats/oroi">όρους</a> και την <a href="/privacy">πολιτική απορρήτου</a>.
+            {t.legal[0]}<a href="/beats/oroi">{t.legal[1]}</a>{t.legal[2]}<a href={lang === 'en' ? '/privacy#en' : '/privacy'}>{t.legal[3]}</a>{t.legal[4]}
           </p>
 
           <p className="account-toggle">
-            {isLogin ? 'Δεν έχεις λογαριασμό; ' : 'Έχεις ήδη λογαριασμό; '}
+            {isLogin ? t.noAcc : t.hasAcc}
             <span role="button" tabIndex={0} onClick={() => { setIsLogin(!isLogin); setError(''); setNotice(''); }}>{isLogin ? 'Sign Up' : 'Login'}</span>
           </p>
+          <p className="account-lang"><Link to={(lang === 'en' ? '/account' : '/en/account') + search}>{t.other}</Link></p>
         </div>
       </div>
     );
@@ -283,50 +291,50 @@ function Account() {
             {currentUser.displayName ? currentUser.displayName.charAt(0).toUpperCase() : 'V'}
           </div>
           <div>
-            <h1>Καλωσόρισες, {currentUser.displayName || 'Artist'}</h1>
+            <h1>{t.hi}, {currentUser.displayName || 'Artist'}</h1>
             <p>{currentUser.email}</p>
           </div>
         </div>
         <button onClick={handleLogout} className="btn-outline account-logout-btn">
-          <LogOut size={16} /> Logout
+          <LogOut size={16} /> {t.logout}
         </button>
       </div>
 
       {!currentUser.emailVerified && (
         <div className="account-alert account-alert-error">
-          Επιβεβαίωσε το email σου για να εμφανιστούν εδώ τα beats που αγόρασες με αυτό το email. Σου στείλαμε link.{' '}
+          {t.verify}{' '}
           <button className="account-verify-btn" onClick={async () => {
             try {
               const { sendEmailVerification } = await import('firebase/auth');
-              await sendEmailVerification(currentUser, { url: `${window.location.origin}/account` });
-              setUpdateMessage('Σου ξαναστείλαμε το email επιβεβαίωσης.');
-            } catch { setUpdateError('Δεν στάλθηκε, δοκίμασε σε λίγο.'); }
-          }}>Στείλε το ξανά</button>
+              await sendEmailVerification(currentUser, { url: `${window.location.origin}${pathname}` });
+              setUpdateMessage(t.verifySent);
+            } catch { setUpdateError(t.verifyFail); }
+          }}>{t.verifyBtn}</button>
         </div>
       )}
-      <LoyaltyProgressBar />
+      <LoyaltyProgressBar lang={lang} />
 
       <div className="account-grid">
         <div className="account-card">
           <div className="account-card-header">
             <Ticket size={20} color="var(--accent)" />
-            <h2>VIP Έκπτωση</h2>
+            <h2>{t.vip}</h2>
           </div>
           <div className="account-discount-banner">
             {vipTier.percent > 0 ? (
               <>
-                <p>Έκπτωση για πάντα σε κάθε beat. Μπαίνει μόνη της στο σύνολο του καλαθιού, δεν χρειάζεται κωδικός.</p>
+                <p>{t.vipOn}</p>
                 <div className="account-discount-code">−{discountLabel(vipTier)}</div>
               </>
             ) : discountCode ? (
               <>
-                <p>Χρησιμοποίησε τον παρακάτω κωδικό στο ταμείο για την έκπτωσή σου.</p>
+                <p>{t.vipCode}</p>
                 <div className="account-discount-code">{discountCode}</div>
               </>
             ) : (
               <p>{vipNext
-                ? `Αγόρασε ${vipNext.threshold - purchaseCount} beats ακόμα για να ξεκλειδώσεις έκπτωση ${discountLabel(vipNext)} στο ${vipNext.name}.`
-                : 'Ο κωδικός σου ετοιμάζεται. Αν δεν εμφανιστεί σε λίγο, στείλε μας ένα email.'}</p>
+                ? t.vipNext(vipNext.threshold - purchaseCount, discountLabel(vipNext), vipNext.name)
+                : t.vipWait}</p>
             )}
           </div>
         </div>
@@ -334,7 +342,7 @@ function Account() {
         <div className="account-card">
           <div className="account-card-header">
             <Music size={20} color="var(--accent)" />
-            <h2>Τα Beats μου</h2>
+            <h2>{t.myBeats}</h2>
           </div>
           {beats.length > 0 ? (
             <ul className="account-purchases-list">
@@ -345,14 +353,14 @@ function Account() {
                     {purchase.amount ? `${purchase.amount}€` : ''}
                     {purchase.expiresAt && (() => {
                       const days = Math.ceil((new Date(purchase.expiresAt) - Date.now()) / 864e5);
-                      return <> · {days > 0 ? `λήγει σε ${days} μέρες` : 'έληξε'}</>;
+                      return <> · {days > 0 ? t.left(days) : t.expired}</>;
                     })()}
                     {purchase.downloads?.length > 0 ? (
                       purchase.downloads.map((d) => (
                         <React.Fragment key={d.label}> · <a href={d.url}>{d.label}</a></React.Fragment>
                       ))
                     ) : purchase.source === 'polar' && (
-                      <> · <a href="https://polar.sh/visionsound/portal" target="_blank" rel="noopener noreferrer">Κατέβασε τα αρχεία</a></>
+                      <> · <a href="https://polar.sh/visionsound/portal" target="_blank" rel="noopener noreferrer">{t.files}</a></>
                     )}
                   </span>
                 </li>
@@ -361,18 +369,18 @@ function Account() {
           ) : (
             <div className="account-empty-state">
               <AlertCircle size={36} opacity={0.5} />
-              <p>Δεν έχεις πάρει beat ακόμα.</p>
-              <a href="/beats" className="btn-outline" style={{ marginTop: 16, display: 'inline-block' }}>Δες τα beats</a>
+              <p>{t.noBeats}</p>
+              <a href={base} className="btn-outline" style={{ marginTop: 16, display: 'inline-block' }}>{t.seeBeats}</a>
             </div>
           )}
         </div>
 
-        <Favorites />
+        <Favorites t={t} base={base} />
 
         <div className="account-card">
           <div className="account-card-header">
             <ShoppingBag size={20} color="var(--accent)" />
-            <h2>Τα Songs μου</h2>
+            <h2>{t.mySongs}</h2>
           </div>
           {songs.length > 0 ? (
             <ul className="account-purchases-list">
@@ -386,7 +394,7 @@ function Account() {
           ) : (
             <div className="account-empty-state">
               <AlertCircle size={36} opacity={0.5} />
-              <p>Δεν έχεις αγοράσει Songs ακόμα.</p>
+              <p>{t.noSongs}</p>
             </div>
           )}
         </div>
@@ -394,26 +402,26 @@ function Account() {
         <div className="account-card">
           <div className="account-card-header">
             <Ticket size={20} color="var(--accent)" />
-            <h2>Ενημέρωση Προφίλ</h2>
+            <h2>{t.profile}</h2>
           </div>
           <form onSubmit={handleUpdateProfile} className="account-form account-form-inline">
             {updateMessage && <div className="account-alert account-alert-success">{updateMessage}</div>}
             {updateError && <div className="account-alert account-alert-error">{updateError}</div>}
 
-            <input type="text" placeholder="Νέο Username" value={newUsername} onChange={e => setNewUsername(e.target.value)} />
-            <input type="password" placeholder="Νέος Κωδικός" value={newPassword} onChange={e => setNewPassword(e.target.value)} minLength="6" />
-            <button type="submit" className="btn-primary">ΑΠΟΘΗΚΕΥΣΗ</button>
+            <input type="text" placeholder={t.newName} value={newUsername} onChange={e => setNewUsername(e.target.value)} />
+            <input type="password" placeholder={t.newPass} value={newPassword} onChange={e => setNewPassword(e.target.value)} minLength="6" />
+            <button type="submit" className="btn-primary">{t.save}</button>
           </form>
         </div>
 
         <div className="account-card">
           <div className="account-card-header">
             <Ticket size={20} color="var(--accent)" />
-            <h2>Νέα beats στο email σου</h2>
+            <h2>{t.listH}</h2>
           </div>
-          <p style={{ opacity: .8, lineHeight: 1.5, marginTop: 0 }}>{subscriberOfferActive() ? 'Γράψου τώρα και πάρε κάθε WAV με 14,99€, μέχρι 31/12. ' : ''}Μαθαίνεις πρώτος όταν βγαίνει νέο beat ή προσφορά. Φεύγεις με ένα κλικ από κάθε email.</p>
+          <p style={{ opacity: .8, lineHeight: 1.5, marginTop: 0 }}>{subscriberOfferActive() ? t.listOffer : ''}{t.list}</p>
           {optIn === 'ok' ? (
-            <div className="account-alert account-alert-success">{subscriberOfferActive() ? <>Έγινε. Κάθε WAV είναι τώρα 14,99€ για εσένα, μέχρι 31/12. <a href="/beats">Δες τα beats</a></> : 'Έγινε. Θα μαθαίνεις πρώτος.'}</div>
+            <div className="account-alert account-alert-success">{subscriberOfferActive() ? <>{t.listOkOffer} <a href={base}>{t.seeBeats}</a></> : t.listOk}</div>
           ) : (
             <button type="button" className="btn-primary" disabled={optIn === 'busy' || !currentUser?.email}
               onClick={async () => {
@@ -424,10 +432,10 @@ function Account() {
                   setOptIn(r.ok ? 'ok' : 'err');
                 } catch { setOptIn('err'); }
               }}>
-              {optIn === 'busy' ? '...' : 'ΘΕΛΩ EMAIL ΓΙΑ ΝΕΑ BEATS'}
+              {optIn === 'busy' ? '...' : t.listBtn}
             </button>
           )}
-          {optIn === 'err' && <div className="account-alert account-alert-error">Κάτι δεν πήγε καλά. Δοκίμασε ξανά σε λίγο.</div>}
+          {optIn === 'err' && <div className="account-alert account-alert-error">{t.listErr}</div>}
         </div>
       </div>
     </div>

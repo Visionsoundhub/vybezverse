@@ -1,14 +1,17 @@
+import { ACCOUNT_TEXT } from '../data/accountI18n';
 import { saveOffer } from '../utils/useSubscriberOffer';
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 // Το Firebase (548KB) φορτώνει ΜΕΤΑ το πρώτο βάψιμο της σελίδας, όχι πριν.
 // Έτσι το site ανοίγει αμέσως και οι λογαριασμοί ενεργοποιούνται λίγο μετά.
 let fbPromise = null;
+const onEn = () => /^\/en(\/|$)/.test(window.location.pathname);
+const accountUrl = () => `${window.location.origin}${onEn() ? '/en' : ''}/account`;
 export function loadFirebase() {
   if (!fbPromise) {
     fbPromise = Promise.all([import('../firebase'), import('firebase/auth'), import('firebase/firestore')])
       .then(([base, a, f]) => {
-        base.auth.languageCode = 'el'; // τα email επιβεβαίωσης και αλλαγής κωδικού στα ελληνικά
+        base.auth.languageCode = onEn() ? 'en' : 'el'; // τα email επιβεβαίωσης και αλλαγής κωδικού στα ελληνικά
         return { auth: base.auth, db: base.db, ...a, ...f };
       });
   }
@@ -17,9 +20,9 @@ export function loadFirebase() {
 
 // Συγκατάθεση για διαφημιστικά email. Ο επισκέπτης διαλέγει ναι ή όχι στην εγγραφή, τίποτα δεν είναι προεπιλεγμένο.
 // Κρατάμε πότε και τι ακριβώς είδε. Η απάντηση μένει και στον browser, για όταν το παράθυρο της Google κλείνει τη σελίδα.
-export const CONSENT_TEXT = 'Να σου στέλνω email όταν βγαίνει νέο beat ή προσφορά; Ναι, στέλνε μου.';
+const consentText = () => { const t = ACCOUNT_TEXT[onEn() ? 'en' : 'el']; return `${t.mailQ} ${t.mailYes}`; };
 const CONSENT_KEY = 'vmt-mail-yes';
-const consentFields = (yes) => ({ marketingOptIn: !!yes, marketingOptInAt: yes ? new Date().toISOString() : null, marketingOptInText: yes ? CONSENT_TEXT : null });
+const consentFields = (yes) => ({ marketingOptIn: !!yes, marketingOptInAt: yes ? new Date().toISOString() : null, marketingOptInText: yes ? consentText() : null });
 const pendingYes = () => { try { return localStorage.getItem(CONSENT_KEY) === '1'; } catch { return false; } };
 const setPending = (yes) => { try { if (yes) localStorage.setItem(CONSENT_KEY, '1'); else localStorage.removeItem(CONSENT_KEY); } catch { /* ιδιωτική περιήγηση */ } };
 async function joinList(email) {
@@ -81,7 +84,7 @@ export function AuthProvider({ children }) {
     let userCredential;
     try { userCredential = await createUserWithEmailAndPassword(auth, email, password); } catch (e) { signingUp = false; throw e; }
     // Επιβεβαίωση email: χωρίς αυτή δεν εμφανίζονται στο account οι αγορές beats με αυτό το email.
-    try { await sendEmailVerification(userCredential.user, { url: `${window.location.origin}/account` }); } catch (e) { console.error(e); }
+    try { await sendEmailVerification(userCredential.user, { url: accountUrl() }); } catch (e) { console.error(e); }
     // Update profile with name
     await updateProfile(userCredential.user, {
       displayName: name
@@ -122,7 +125,7 @@ export function AuthProvider({ children }) {
 
   async function resetPassword(email) {
     const { auth, sendPasswordResetEmail } = await loadFirebase();
-    await sendPasswordResetEmail(auth, email, { url: `${window.location.origin}/account` });
+    await sendPasswordResetEmail(auth, email, { url: accountUrl() });
   }
 
   async function loginWithGoogle(marketing = false) {

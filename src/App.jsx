@@ -80,6 +80,7 @@ function AppContent() {
             <Route path="/podcasts/:slug" element={<PodcastPost />} />
             <Route path="/press" element={<Press />} />
             <Route path="/account" element={<Account />} />
+            <Route path="/en/account" element={<Account />} />
             <Route path="/bio" element={<Bio />} />
             <Route path="/links" element={<Links />} />
             <Route path="/releases" element={<Releases />} />
@@ -98,7 +99,7 @@ function AppContent() {
       <AudioPlayer />
       {idle && (
         <Suspense fallback={null}>
-          {!isVmt && location.pathname !== '/account' && <ChatbotWidget />}
+          {!isVmt && !/^(\/en)?\/account\/?$/.test(location.pathname) && <ChatbotWidget />}
         </Suspense>
       )}
     </div>
