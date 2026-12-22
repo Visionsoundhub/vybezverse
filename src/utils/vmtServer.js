@@ -34,6 +34,14 @@ export async function verifyIdToken(token, projectId) {
 export const userFromRequest = (request, env) =>
   verifyIdToken((request.headers.get('Authorization') || '').replace(/^Bearer /, ''), env.FIREBASE_PROJECT_ID);
 
+// Κλήσεις από το Κέντρο: ίδιο POLAR_TOKEN στον server και στο PC, σύγκριση χωρίς διαρροή χρόνου.
+export async function fromStudio(request, env) {
+  if (!env.POLAR_TOKEN) return false;
+  const hash = async (s) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+  const [a, b] = await Promise.all([hash(request.headers.get('Authorization') || ''), hash(`Bearer ${env.POLAR_TOKEN}`)]);
+  return a.reduce((d, x, i) => d | (x ^ b[i]), 0) === 0;
+}
+
 const fsBase = (env) => `https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents`;
 
 export async function firestoreToken(env) {

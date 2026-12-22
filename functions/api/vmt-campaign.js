@@ -4,19 +4,13 @@
 // POST {action:'broadcast', list:'el'|'en', name, subject, html, at?} → σε ολόκληρη λίστα. Χωρίς at μένει πρόχειρο στο Resend.
 // POST {action:'delete', id} → σβήνει πρόχειρο ή προγραμματισμένο broadcast · {action:'cancel', id} → ακυρώνει προγραμματισμένο email
 // Στο html, το {{OFFER_KEY}} αλλάζει με το κλειδί της προσφοράς συνδρομητών.
-import { json } from '../../src/utils/vmtServer';
+import { json, fromStudio } from '../../src/utils/vmtServer';
 import { offerKey } from '../../src/utils/offerServer';
 import { SEGMENTS } from '../../src/utils/resendContact.js';
 
 const FROM = 'VMT Beats <beats@blackvybez.gr>';
 const REPLY = 'support@blackvybez.gr';
 
-async function digest(s) { return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))); }
-async function allowed(request, env) {
-  if (!env.POLAR_TOKEN) return false;
-  const [a, b] = await Promise.all([digest(request.headers.get('Authorization') || ''), digest(`Bearer ${env.POLAR_TOKEN}`)]);
-  return a.reduce((d, x, i) => d | (x ^ b[i]), 0) === 0;
-}
 const api = (env) => async (method, path, body) => {
   const r = await fetch(`https://api.resend.com${path}`, {
     method,
@@ -31,7 +25,7 @@ const segments = async (call) => {
 };
 
 export async function onRequestGet({ request, env }) {
-  if (!(await allowed(request, env))) return json({ error: 'no' }, 403);
+  if (!(await fromStudio(request, env))) return json({ error: 'no' }, 403);
   const call = api(env);
   const ids = await segments(call);
   const lists = {};
@@ -45,7 +39,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!(await allowed(request, env))) return json({ error: 'no' }, 403);
+  if (!(await fromStudio(request, env))) return json({ error: 'no' }, 403);
   const o = await request.json().catch(() => ({}));
   const call = api(env);
   const html = String(o.html || '').replaceAll('{{OFFER_KEY}}', await offerKey(env));

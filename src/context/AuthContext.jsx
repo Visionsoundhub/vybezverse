@@ -15,6 +15,14 @@ export function loadFirebase() {
   return fbPromise;
 }
 
+// Λέει στον server ότι μόλις έγινε account: κρατάει από πού ήρθε (?from=…) και ειδοποιεί το support. Δεν μπλοκάρει την εγγραφή.
+async function announceAccount(user) {
+  try {
+    const from = new URLSearchParams(window.location.search).get('from') || '';
+    await fetch('/api/vmt-accounts', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` }, body: JSON.stringify({ from }) });
+  } catch (e) { console.error(e); }
+}
+
 const AuthContext = createContext();
 
 export function useAuth() {
@@ -57,6 +65,7 @@ export function AuthProvider({ children }) {
         marketingOptInAt: marketing ? new Date().toISOString() : null,
         marketingOptInText: marketing ? 'Θέλω να μαθαίνω με email για νέα beats και προσφορές. Φεύγω με ένα κλικ όποτε θέλω.' : null
       });
+      announceAccount(userCredential.user);
     } catch (e) {
       console.error("Error saving user to DB", e);
     }
@@ -101,6 +110,7 @@ export function AuthProvider({ children }) {
           name: result.user.displayName,
           createdAt: new Date().toISOString()
         });
+        announceAccount(result.user);
       }
     } catch (e) {
       console.error("Error checking/saving Google user to DB", e);
