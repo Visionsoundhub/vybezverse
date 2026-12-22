@@ -1481,6 +1481,7 @@
     },
     {
       "title": "SEEGANG",
+      "weekOf": "2026-12-21",
       "status": "available",
       "audioSrc": "https://pub-6c8086510372422287fb8c7038fac54a.r2.dev/seegang-preview.mp3",
       "cover": "/assets/uploads/seegang-cover.webp",
