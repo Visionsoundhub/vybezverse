@@ -4,14 +4,14 @@
 // GET:  το link του email. Ελέγχει την υπογραφή και δίνει το tagged MP3 ως κατέβασμα.
 import { whereFrom, placeContact } from '../../src/utils/resendContact.js';
 import beatsData from '../../src/data/beats.json';
-import { slugOf } from '../../src/data/vmtPricing';
+import { slugOf, currentSlug } from '../../src/data/vmtPricing';
 import { json, sign, firestoreToken } from '../../src/utils/vmtServer';
 
 const DAYS = 30;
 const AUDIENCE = '66d1140c-d7df-4411-aae7-345d9d1432a1';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-const beatBySlug = (slug) => beatsData.beatslist.find((b) => slugOf(b.title) === slug && b.status !== 'sold');
+const beatBySlug = (slug) => beatsData.beatslist.find((b) => slugOf(b.title) === currentSlug(slug) && b.status !== 'sold');
 const cleanFrom = (s) => String(s || 'site').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30) || 'site';
 
 const TEXT = {

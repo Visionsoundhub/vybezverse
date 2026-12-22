@@ -1,7 +1,7 @@
 // Λήψη αρχείου άδειας: ελέγχει την υπογραφή του link, βρίσκει την άδεια και στέλνει τον
 // πελάτη σε προσωρινό link του R2 (ισχύει 1 ώρα). Το καθαρό αρχείο δεν είναι ποτέ δημόσιο.
 import beatsData from '../../src/data/beats.json';
-import { slugOf } from '../../src/data/vmtPricing';
+import { slugOf, currentSlug } from '../../src/data/vmtPricing';
 import { sign, firestoreToken, FILES_FOR_LICENSE } from '../../src/utils/vmtServer';
 import { licensePdf } from '../../src/utils/vmtLicensePdf';
 
@@ -83,7 +83,7 @@ export async function onRequestGet({ request, env }) {
   }
   if (!(FILES_FOR_LICENSE[lic] || []).includes(f)) return fail('Αυτό το αρχείο δεν ανήκει στην άδειά σου.');
 
-  const beat = (beatsData.beatslist || []).find((b) => slugOf(b.title) === slug);
+  const beat = (beatsData.beatslist || []).find((b) => slugOf(b.title) === currentSlug(slug));
   const key = beat?.files?.[f];
   if (!key) return fail('Το αρχείο δεν είναι διαθέσιμο ακόμα. Γράψε μας και σου το στέλνουμε.', 404);
 

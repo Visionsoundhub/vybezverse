@@ -47,9 +47,14 @@ export const offerPrice = (beat, lic) => (lic === 'wav' ? Math.min(priceFor(beat
 
 export const slugOf = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
+// Beats που άλλαξαν όνομα: παλιό slug → νέο. Έτσι δουλεύουν παλιά links, καλάθια, αγορές και αγαπημένα.
+export const RENAMED = { ginzu: 'ginsu' };
+export const currentSlug = (slug) => RENAMED[slug] || slug;
+
 // Ποιες άδειες μπορούν να μπουν στο καλάθι για κάθε beat (όσες έχουν αρχεία).
 export function beatBySlug(slug) {
-  return (beatsData.beatslist || []).find((b) => slugOf(b.title) === slug) || null;
+  const s = currentSlug(slug);
+  return (beatsData.beatslist || []).find((b) => slugOf(b.title) === s) || null;
 }
 export function licensesFor(beat) {
   return Object.keys(LICENSE_PRICES).filter((k) => beat?.files?.[k]);

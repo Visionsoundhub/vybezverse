@@ -15,7 +15,7 @@ import { tierForPurchases, discountLabel } from '../data/loyaltyTiers';
 import useBeatPurchases from '../utils/useBeatPurchases';
 import useVmtLikes from '../utils/useVmtLikes';
 import beatsData from '../data/beats.json';
-import { slugOf } from '../data/vmtPricing';
+import { slugOf, currentSlug } from '../data/vmtPricing';
 import './Account.css';
 
 // Αγαπημένα beats (καρδιές από το store): ακρόαση εδώ, αγορά στη σελίδα του beat.
@@ -25,7 +25,7 @@ function Favorites({ t, base }) {
   const [playing, setPlaying] = useState('');
   useEffect(() => () => audio.current?.pause(), []);
   const bySlug = Object.fromEntries(beatsData.beatslist.map((b) => [slugOf(b.title), b]));
-  const list = likes.mine.map((s) => bySlug[s]).filter(Boolean);
+  const list = likes.mine.map((s) => bySlug[currentSlug(s)]).filter(Boolean);
   const play = (b) => {
     const slug = slugOf(b.title);
     if (playing === slug) { audio.current?.pause(); setPlaying(''); return; }
