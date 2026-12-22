@@ -98,7 +98,7 @@ function AppContent() {
       <AudioPlayer />
       {idle && (
         <Suspense fallback={null}>
-          {!isVmt && <ChatbotWidget />}
+          {!isVmt && location.pathname !== '/account' && <ChatbotWidget />}
         </Suspense>
       )}
     </div>

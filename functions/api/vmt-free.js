@@ -98,7 +98,7 @@ export async function onRequestPost({ request, env }) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.RESEND_API_KEY}` },
       body: JSON.stringify({ email, first_name: 'vmt_free', last_name: `${from} ${slug}`.slice(0, 60), unsubscribed: false }),
-    }).then(() => placeContact(env, email, whereFrom(request, lang))),
+    }).then(async (r) => { await placeContact(env, email, whereFrom(request, lang)); return r; }),
     firestoreToken(env).then((token) => fetch(`https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/vmt_free`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -114,7 +114,7 @@ export async function onRequestPost({ request, env }) {
   ];
   for (const r of await Promise.allSettled(jobs)) {
     if (r.status === 'rejected') console.error('vmt-free side job failed:', r.reason);
-    else if (!r.value.ok) console.error('vmt-free side job failed:', r.value.status, await r.value.text());
+    else if (!r.value?.ok) console.error('vmt-free side job failed:', r.value?.status);
   }
   return json({ ok: true });
 }

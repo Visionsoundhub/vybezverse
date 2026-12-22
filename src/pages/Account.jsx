@@ -211,9 +211,6 @@ function Account() {
             {isLogin ? 'Συνδέσου στο λογαριασμό σου.' : 'Δημιούργησε λογαριασμό για να έχεις τα beats σου σε ένα μέρος.'}
           </p>
 
-          {error && <div className="account-alert account-alert-error">{error}</div>}
-          {notice && <div className="account-alert account-alert-success">{notice}</div>}
-
           <button onClick={handleGoogleAuth} disabled={loading} type="button" className="account-google-btn">
             <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="18" />
             Συνέχεια με Google
@@ -234,6 +231,8 @@ function Account() {
                 <span>Θέλω να μαθαίνω με email για νέα beats και προσφορές. Φεύγω με ένα κλικ όποτε θέλω.</span>
               </label>
             )}
+            {error && <div role="alert" className="account-alert account-alert-error" style={{ margin: 0 }}>{error}</div>}
+            {notice && <div role="status" className="account-alert account-alert-success" style={{ margin: 0 }}>{notice}</div>}
             <button type="submit" disabled={loading} className="btn-primary">
               {loading ? 'Φόρτωση...' : (isLogin ? 'LOGIN' : 'SIGN UP')}
             </button>
