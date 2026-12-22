@@ -6,7 +6,10 @@ let fbPromise = null;
 export function loadFirebase() {
   if (!fbPromise) {
     fbPromise = Promise.all([import('../firebase'), import('firebase/auth'), import('firebase/firestore')])
-      .then(([base, a, f]) => ({ auth: base.auth, db: base.db, ...a, ...f }));
+      .then(([base, a, f]) => {
+        base.auth.languageCode = 'el'; // τα email επιβεβαίωσης και αλλαγής κωδικού στα ελληνικά
+        return { auth: base.auth, db: base.db, ...a, ...f };
+      });
   }
   return fbPromise;
 }
@@ -77,6 +80,11 @@ export function AuthProvider({ children }) {
     return signOut(auth);
   }
 
+  async function resetPassword(email) {
+    const { auth, sendPasswordResetEmail } = await loadFirebase();
+    await sendPasswordResetEmail(auth, email, { url: `${window.location.origin}/account` });
+  }
+
   async function loginWithGoogle() {
     const { auth, db, GoogleAuthProvider, signInWithPopup, doc, getDoc, setDoc } = await loadFirebase();
     const provider = new GoogleAuthProvider();
@@ -120,6 +128,7 @@ export function AuthProvider({ children }) {
     signup,
     login,
     loginWithGoogle,
+    resetPassword,
     logout,
     requireLogin,
     authLoading: loading,

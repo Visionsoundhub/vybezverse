@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { IN_APP, authMessage, googleMessage } from '../utils/authHelp';
 import { updateProfile, updatePassword } from 'firebase/auth';
 import { useNavigate } from 'react-router-dom';
 import { LogOut, Ticket, Music, AlertCircle, ShoppingBag, Heart, Play, Pause } from 'lucide-react';
@@ -72,12 +73,14 @@ function Favorites() {
 }
 
 function Account() {
-  const { currentUser, logout, login, signup, loginWithGoogle, authLoading } = useAuth();
+  const { currentUser, logout, login, signup, loginWithGoogle, resetPassword, authLoading } = useAuth();
   const navigate = useNavigate();
   const [userData, setUserData] = useState(null);
   const [discountCode, setDiscountCode] = useState(null);
 
-  const [isLogin, setIsLogin] = useState(true);
+  // Όποιος έρχεται από διαφήμιση ή το «Φτιάξε account» του παιχνιδιού (?from=…) βλέπει κατευθείαν εγγραφή.
+  const [isLogin, setIsLogin] = useState(() => !new URLSearchParams(window.location.search).get('from'));
+  const [notice, setNotice] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -147,9 +150,21 @@ function Account() {
       }
     } catch (err) {
       console.error(err);
-      setError('Υπήρξε ένα πρόβλημα. Προσπάθησε ξανά.');
+      setError(authMessage(err));
     }
     setLoading(false);
+  };
+
+  const handleReset = async () => {
+    setError(''); setNotice('');
+    if (!email.includes('@')) { setError('Γράψε πρώτα το email σου και πάτα ξανά «Ξέχασες τον κωδικό;».'); return; }
+    try {
+      await resetPassword(email.trim());
+      setNotice('Αν υπάρχει account με αυτό το email, σου στείλαμε link για νέο κωδικό. Κοίτα και στα ανεπιθύμητα.');
+    } catch (err) {
+      console.error(err);
+      setError(authMessage(err));
+    }
   };
 
   const handleGoogleAuth = async () => {
@@ -159,7 +174,7 @@ function Account() {
       await loginWithGoogle();
     } catch (err) {
       console.error(err);
-      setError('Το Google Login απέτυχε. Προσπάθησε ξανά.');
+      setError(googleMessage(err));
     }
     setLoading(false);
   };
@@ -197,11 +212,13 @@ function Account() {
           </p>
 
           {error && <div className="account-alert account-alert-error">{error}</div>}
+          {notice && <div className="account-alert account-alert-success">{notice}</div>}
 
           <button onClick={handleGoogleAuth} disabled={loading} type="button" className="account-google-btn">
             <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="18" />
             Συνέχεια με Google
           </button>
+          {IN_APP && <p style={{ fontSize: 13, lineHeight: 1.45, opacity: .8, margin: '10px 0 0' }}>Αν η Google δεν ανοίξει μέσα από την εφαρμογή, γράψου με το email σου.</p>}
 
           <div className="account-divider"><span /> ή με Email <span /></div>
 
@@ -209,8 +226,8 @@ function Account() {
             {!isLogin && (
               <input type="text" placeholder="Όνομα Καλλιτέχνη" value={name} onChange={e => setName(e.target.value)} required />
             )}
-            <input type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required />
-            <input type="password" placeholder="Κωδικός" value={password} onChange={e => setPassword(e.target.value)} required minLength="6" />
+            <input type="email" placeholder="Email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required />
+            <input type="password" placeholder={isLogin ? 'Κωδικός' : 'Κωδικός (6+ χαρακτήρες)'} autoComplete={isLogin ? 'current-password' : 'new-password'} value={password} onChange={e => setPassword(e.target.value)} required minLength="6" />
             {!isLogin && (
               <label className="account-consent" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, lineHeight: 1.4, textAlign: 'left', cursor: 'pointer', opacity: .85 }}>
                 <input type="checkbox" checked={marketing} onChange={e => setMarketing(e.target.checked)} style={{ marginTop: 3, width: 16, height: 16, flex: 'none' }} />
@@ -221,6 +238,7 @@ function Account() {
               {loading ? 'Φόρτωση...' : (isLogin ? 'LOGIN' : 'SIGN UP')}
             </button>
           </form>
+          {isLogin && <button type="button" onClick={handleReset} style={{ background: 'none', border: 0, color: 'inherit', opacity: .8, textDecoration: 'underline', cursor: 'pointer', fontSize: 14, padding: '12px 0 0' }}>Ξέχασες τον κωδικό;</button>}
 
           <p className="account-legal">
             Με τη σύνδεση ή την εγγραφή δέχεσαι τους <a href="/beats/oroi">όρους</a> και την <a href="/privacy">πολιτική απορρήτου</a>.
@@ -228,7 +246,7 @@ function Account() {
 
           <p className="account-toggle">
             {isLogin ? 'Δεν έχεις λογαριασμό; ' : 'Έχεις ήδη λογαριασμό; '}
-            <span onClick={() => setIsLogin(!isLogin)}>{isLogin ? 'Sign Up' : 'Login'}</span>
+            <span role="button" tabIndex={0} onClick={() => { setIsLogin(!isLogin); setError(''); setNotice(''); }}>{isLogin ? 'Sign Up' : 'Login'}</span>
           </p>
         </div>
       </div>
