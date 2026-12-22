@@ -45,6 +45,10 @@ export async function placeContact(env, email, { country, lang }) {
     const r = await call('POST', `/contacts/${who}/segments/${id}`);
     if (!r.ok) throw new Error(`add ${r.status} ${r.data.message || ''}`);
     out.segment = lang;
+    // Αν είχε γραφτεί παλιά με την άλλη γλώσσα, φεύγει από εκεί για να μην παίρνει το ίδιο email δύο φορές.
+    const other = await segmentId(call, lang === 'en' ? 'el' : 'en');
+    const d = await call('DELETE', `/contacts/${who}/segments/${other}`);
+    out.movedFrom = d.status;
   } catch (e) { console.error('Resend segment:', e.message); }
   if (country) {
     try {

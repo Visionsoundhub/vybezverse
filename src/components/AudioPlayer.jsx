@@ -1,15 +1,18 @@
 import React, { useContext, useState, useRef, useEffect } from 'react';
 import { AudioContext } from '../context/AudioContext';
 import { Play, Pause, SkipBack, SkipForward, Volume2, Repeat, Shuffle } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import beatsDataRaw from '../data/beats.json';
+import { slugOf } from '../data/vmtPricing';
 import './AudioPlayer.css';
 
 const STORE_ACTIVE = beatsDataRaw.storeActive !== false;
+const CATALOG = new Set((beatsDataRaw.beatslist || []).map((b) => b.title));
 
 const AudioPlayer = () => {
   const { 
     currentTrack, isPlaying, progress, duration, currentTime, volume,
-    togglePlay, seek, openLicenseModal, changeVolume 
+    togglePlay, seek, changeVolume 
   } = useContext(AudioContext);
 
   const canvasRef = useRef(null);
@@ -166,10 +169,10 @@ const AudioPlayer = () => {
             />
           </div>
           
-          {STORE_ACTIVE && currentTrack.checkoutUrl && (
+          {/* Beat του καταλόγου: πάντα στη σελίδα του στο beat store (άδειες, τιμές, καλάθι). */}
+          {STORE_ACTIVE && CATALOG.has(currentTrack.title) && (
             <div className="player-actions">
-              <button className="btn-player-outline" onClick={() => openLicenseModal(currentTrack)}>LICENSING</button>
-              <a href={currentTrack.checkoutUrl} target="_blank" rel="noreferrer" className="btn-player-solid">BUY NOW</a>
+              <Link to={`/beats/${slugOf(currentTrack.title)}`} className="btn-player-solid" data-track={`buy:${slugOf(currentTrack.title)}`}>BUY NOW</Link>
             </div>
           )}
         </div>

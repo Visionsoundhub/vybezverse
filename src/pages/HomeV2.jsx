@@ -75,7 +75,7 @@ const MONTHS = ['Ιαν', 'Φεβ', 'Μαρ', 'Απρ', 'Μαΐ', 'Ιουν', '�
 const fmt = (d) => { const x = new Date(d); return isNaN(x) ? '' : `${x.getDate()} ${MONTHS[x.getMonth()]} ${x.getFullYear()}`; };
 
 function HomeV2() {
-  const { playTrack, currentTrack, isPlaying, openLicenseModal } = React.useContext(AudioContext);
+  const { playTrack, currentTrack, isPlaying } = React.useContext(AudioContext);
   const all = releasesData.releases || [];
   const single = all[0];
   const more = all.slice(1, 7);
@@ -195,7 +195,7 @@ function HomeV2() {
                   <b>{b.title}</b>
                   <span>{b.bpm} BPM · {b.key} · {(b.tags || []).join(' · ')}</span>
                 </div>
-                <button className="h2-btn sm" onClick={(e) => { e.stopPropagation(); openLicenseModal(b); }}>Lease</button>
+                <Link to={`/beats/${slugOf(b.title)}`} className="h2-btn sm" onClick={(e) => e.stopPropagation()} data-track={`lease:${slugOf(b.title)}`}>Lease</Link>
               </div>
             ))}
           </div>

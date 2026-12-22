@@ -5,7 +5,6 @@ import { AudioProvider } from './context/AudioContext';
 import { AuthProvider } from './context/AuthContext';
 import AudioPlayer from './components/AudioPlayer';
 // Modal αγοράς και bot φορτώνουν όταν ησυχάσει η σελίδα (μαζί τους και το framer-motion)
-const LicenseModal = lazy(() => import('./components/LicenseModal'));
 const ChatbotWidget = lazy(() => import('./components/ChatbotWidget'));
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -99,7 +98,6 @@ function AppContent() {
       <AudioPlayer />
       {idle && (
         <Suspense fallback={null}>
-          <LicenseModal />
           {!isVmt && <ChatbotWidget />}
         </Suspense>
       )}

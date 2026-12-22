@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { LICENSE_TIERS } from '../data/licenseTiers';
 import './LicenseModal.css';
 
-const CONTACT_EMAIL = 'studiovisionsound@gmail.com';
+const CONTACT_EMAIL = 'support@blackvybez.gr';
 
 const mailto = (track, tierLabel, extra) => {
   const subject = `${tierLabel} request: ${track.title}`;
@@ -87,7 +87,7 @@ function LicenseModal() {
           </div>
 
           <div className="license-modal-footer">
-            <p>Οι αγορές MP3/WAV γίνονται μέσω Lemon Squeezy. Τα Stems και το Exclusive Use κανονίζονται κατόπιν email, μη-αποκλειστικά αν δεν αναφέρεται ρητά διαφορετικά. Για ειδικές συμφωνίες, γράψε στο <a href={`mailto:${CONTACT_EMAIL}`} className="license-footer-link">{CONTACT_EMAIL}</a>.</p>
+            <p>MP3, WAV και Stems τα παίρνεις απευθείας από τη σελίδα του beat. Για Exclusive Use γράψε στο <a href={`mailto:${CONTACT_EMAIL}`} className="license-footer-link">{CONTACT_EMAIL}</a>.</p>
           </div>
         </motion.div>
       </div>

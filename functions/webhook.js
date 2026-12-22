@@ -1,3 +1,4 @@
+import { wantsFreeBeat } from '../src/utils/wantsFreeBeat.js';
 import { placeContact } from '../src/utils/resendContact.js';
 import { askGemini } from '../src/utils/askGemini.js';
 import freeBeatsData from '../src/data/free_beats.json';
@@ -257,9 +258,7 @@ async function handleMetaMessage(senderId, messageText, pageAccessToken, env) {
     }
     // Case C: Local fallbacks if Google Sheet is empty/not configured
     else if (!sheetUrl || activeCampaigns.length === 0) {
-      const localKeywords = ['BEAT', 'FREE', 'FREEBEAT', 'GIFT', 'ΔΩΡΟ', 'ΔΩΡΕΑΝ'];
-      const isLocalKeyword = localKeywords.some(kw => cleanMsgUpper.includes(kw));
-      if (isLocalKeyword) {
+      if (wantsFreeBeat(cleanMsg)) {
         replyText = `Ευχαριστώ για το ενδιαφέρον!\n\nΓράψε το email σου εδώ στο chat για να σου σταλεί αμέσως το download link για το δωρεάν beat σου!`;
       }
     }
