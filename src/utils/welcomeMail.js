@@ -25,7 +25,8 @@ export async function listWelcome(env, lang, contactId, now = new Date()) {
   const unsub = `${SITE}/api/vmt-unsub?c=${encodeURIComponent(contactId)}&s=${await unsubSig(env, contactId)}${lang === 'en' ? '&l=en' : ''}`;
   let html = t.html.replaceAll('{{UNSUBSCRIBE}}', unsub.replaceAll('&', '&amp;'));
   if (subscriberOfferActive(now)) {
-    html = html.replace('<!--OFFER-->', WELCOME.offer[lang === 'en' ? 'en' : 'el']).replaceAll('from=mail-welcome', `from=mail-welcome&amp;offer=${await offerKey(env)}`);
+    const key = await offerKey(env);
+    html = html.replace('<!--OFFER-->', WELCOME.offer[lang === 'en' ? 'en' : 'el']).replace(/from=mail-welcome(-wav)?/g, `$&&amp;offer=${key}`);
   } else html = html.replace('<!--OFFER-->', '');
   return { subject: t.subject, html, headers: { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } };
 }
