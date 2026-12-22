@@ -23,6 +23,20 @@ async function announceAccount(user) {
   } catch (e) { console.error(e); }
 }
 
+// Μέσα από Instagram/Facebook το παράθυρο της Google καμιά φορά κλείνει τη σελίδα πριν γραφτεί η καρτέλα του χρήστη.
+// Την επόμενη φορά που μπαίνει, αν λείπει, τη φτιάχνουμε. Όσο τρέχει εγγραφή (signingUp) δεν πειράζουμε τίποτα.
+let signingUp = false;
+async function ensureProfile(user) {
+  if (!user || signingUp) return;
+  try {
+    const { db, doc, getDoc, setDoc } = await loadFirebase();
+    const ref = doc(db, 'users', user.uid);
+    if ((await getDoc(ref)).exists() || signingUp) return;
+    await setDoc(ref, { uid: user.uid, email: user.email || '', name: user.displayName || '', createdAt: new Date(user.metadata.creationTime || Date.now()).toISOString() });
+    announceAccount(user);
+  } catch (e) { console.error(e); }
+}
+
 const AuthContext = createContext();
 
 export function useAuth() {
@@ -45,7 +59,9 @@ export function AuthProvider({ children }) {
 
   async function signup(email, password, name, marketing = false) {
     const { auth, db, createUserWithEmailAndPassword, updateProfile, sendEmailVerification, doc, setDoc } = await loadFirebase();
-    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    signingUp = true;
+    let userCredential;
+    try { userCredential = await createUserWithEmailAndPassword(auth, email, password); } catch (e) { signingUp = false; throw e; }
     // Επιβεβαίωση email: χωρίς αυτή δεν εμφανίζονται στο account οι αγορές beats με αυτό το email.
     try { await sendEmailVerification(userCredential.user, { url: `${window.location.origin}/account` }); } catch (e) { console.error(e); }
     // Update profile with name
@@ -69,6 +85,7 @@ export function AuthProvider({ children }) {
     } catch (e) {
       console.error("Error saving user to DB", e);
     }
+    signingUp = false;
 
     // Συγκατάθεση στην εγγραφή → λίστα email νέων beats (Resend, διαγραφή με ένα κλικ σε κάθε email).
     if (marketing) {
@@ -127,6 +144,7 @@ export function AuthProvider({ children }) {
       unsubscribe = onAuthStateChanged(auth, user => {
         setCurrentUser(user);
         setLoading(false);
+        if (user) setTimeout(() => ensureProfile(user), 4000);
       });
     });
     // Περιμένει να ησυχάσει ο browser (ή 2,5″) πριν φέρει το Firebase
