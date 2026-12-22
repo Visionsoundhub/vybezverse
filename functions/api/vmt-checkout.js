@@ -57,6 +57,7 @@ export async function onRequestPost({ request, env }) {
         items: meta,
         percent: String(cart.percent),
         reason: cart.reason || 'none',
+        from: String(body.from || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30) || 'direct',
       },
     }),
   });

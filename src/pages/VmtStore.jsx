@@ -388,6 +388,9 @@ function HeartButton({ beat, likes, big = false }) {
   );
 }
 
+// Από πού ήρθε σε αυτή την επίσκεψη (?from=…, το κρατάει το t.js). Πάει στην παραγγελία, για να ξέρουμε ποια διαφήμιση ή email πούλησε.
+const visitSource = () => { try { return sessionStorage.getItem('ss_from') || undefined; } catch { return undefined; } };
+
 function Newsletter() {
   const { lang, t: { news: t, subOffer } } = useVmt();
   const offerOpen = subscriberOfferActive();
@@ -716,7 +719,7 @@ export default function VmtStore() {
     try {
       const headers = { 'Content-Type': 'application/json' };
       if (currentUser) headers.Authorization = `Bearer ${await currentUser.getIdToken()}`;
-      const r = await fetch('/api/vmt-checkout', { method: 'POST', headers, body: JSON.stringify({ items, offer: subOffer.on ? subOffer.key : undefined }) });
+      const r = await fetch('/api/vmt-checkout', { method: 'POST', headers, body: JSON.stringify({ items, offer: subOffer.on ? subOffer.key : undefined, from: visitSource() }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.url) throw new Error(lang === 'en' ? t.payFail : (d.error || t.payFail));
       stop();
