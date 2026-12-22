@@ -1,3 +1,4 @@
+import { notifyNewSubscriber } from '../src/utils/notifySubscriber.js';
 import beatsData from '../src/data/beats.json';
 import freeBeatsData from '../src/data/free_beats.json';
 import { buildVybezBotPrompt } from '../src/data/vybezBotPrompt';
@@ -191,6 +192,7 @@ export async function onRequestPost(context) {
               { status: 200, headers: { 'Content-Type': 'application/json' } }
             );
           }
+          await notifyNewSubscriber(env, email.trim(), 'chatbot');
         } catch (err) {
           console.error('Failed to subscribe email via chatbot:', err);
           return new Response(

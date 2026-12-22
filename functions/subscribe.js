@@ -1,3 +1,4 @@
+import { notifyNewSubscriber } from '../src/utils/notifySubscriber.js';
 export async function onRequestPost(context) {
   try {
     const { env, request } = context;
@@ -60,6 +61,9 @@ export async function onRequestPost(context) {
         { status: resRes.status, headers: { 'Content-Type': 'application/json' } }
       );
     }
+
+    // 4b. Ειδοποίηση στο support (μόνο για καινούριες εγγραφές, όχι δοκιμές)
+    if (source !== 'claude_test') await notifyNewSubscriber(env, email.trim(), source || 'website');
 
     // 5. Success response
     return new Response(
