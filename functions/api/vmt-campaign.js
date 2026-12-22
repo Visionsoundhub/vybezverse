@@ -3,9 +3,11 @@
 // POST {action:'email', to, subject, html, at?}            → ένα email σε έναν άνθρωπο (at = προγραμματισμός)
 // POST {action:'broadcast', list:'el'|'en', name, subject, html, at?} → σε ολόκληρη λίστα. Χωρίς at μένει πρόχειρο στο Resend.
 // POST {action:'delete', id} → σβήνει πρόχειρο ή προγραμματισμένο broadcast · {action:'cancel', id} → ακυρώνει προγραμματισμένο email
+// POST {action:'welcome', kind:'list'|'account', lang, to} → δοκιμή των αυτόματων email σε υπάρχουσα επαφή
 // Στο html, το {{OFFER_KEY}} αλλάζει με το κλειδί της προσφοράς συνδρομητών.
 import { json, fromStudio } from '../../src/utils/vmtServer';
 import { offerKey } from '../../src/utils/offerServer';
+import { sendListWelcome, sendAccountWelcome, unsubSig } from '../../src/utils/welcomeMail.js';
 import { SEGMENTS } from '../../src/utils/resendContact.js';
 
 const FROM = 'VMT Beats <beats@blackvybez.gr>';
@@ -45,6 +47,10 @@ export async function onRequestPost({ request, env }) {
   const html = String(o.html || '').replaceAll('{{OFFER_KEY}}', await offerKey(env));
   if (o.at && !(new Date(o.at) > new Date())) return json({ error: 'at στο παρελθόν' }, 400);
   let r;
+  if (o.action === 'welcome') {
+    const c = await call('GET', `/contacts/${encodeURIComponent(o.to)}`);
+    return json({ unsub: `https://blackvybez.gr/api/vmt-unsub?c=${c.data.id}&s=${await unsubSig(env, c.data.id)}`, ok: o.kind === 'account' ? await sendAccountWelcome(env, o.to, o.lang) : await sendListWelcome(env, o.to, o.lang, c.data.id) });
+  }
   if (o.action === 'email') {
     r = await call('POST', '/emails', { from: FROM, reply_to: REPLY, to: [o.to], subject: o.subject, html, ...(o.at ? { scheduled_at: o.at } : {}) });
   } else if (o.action === 'broadcast') {

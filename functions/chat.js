@@ -1,3 +1,4 @@
+import { isNewContact, sendListWelcome } from '../src/utils/welcomeMail.js';
 import { wantsFreeBeat } from '../src/utils/wantsFreeBeat.js';
 import { whereFrom, placeContact } from '../src/utils/resendContact.js';
 import { askGemini } from '../src/utils/askGemini.js';
@@ -174,6 +175,7 @@ export async function onRequestPost(context) {
           };
 
           // Subscribe to Resend
+          const fresh = await isNewContact(env, email.trim());
           const mlRes = await fetch(`https://api.resend.com/audiences/${audienceId}/contacts`, {
             method: 'POST',
             headers: {
@@ -197,6 +199,7 @@ export async function onRequestPost(context) {
           }
           const where = whereFrom(request);
           await placeContact(env, email.trim(), where);
+          if (fresh) await sendListWelcome(env, email.trim(), where.lang, (await mlRes.json().catch(() => ({}))).id);
           await notifyNewSubscriber(env, email.trim(), 'chatbot', where);
         } catch (err) {
           console.error('Failed to subscribe email via chatbot:', err);

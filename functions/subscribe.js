@@ -1,3 +1,4 @@
+import { isNewContact, sendListWelcome } from '../src/utils/welcomeMail.js';
 import { whereFrom, placeContact } from '../src/utils/resendContact.js';
 import { subscriberOfferActive } from '../src/data/vmtPricing';
 import { offerKey } from '../src/utils/offerServer.js';
@@ -46,6 +47,7 @@ export async function onRequestPost(context) {
     };
 
     // 4. Send to Resend Contacts API
+    const fresh = await isNewContact(env, email.trim());
     const resRes = await fetch(`https://api.resend.com/audiences/${audienceId}/contacts`, {
       method: 'POST',
       headers: {
@@ -68,6 +70,7 @@ export async function onRequestPost(context) {
     // 4b. Ειδοποίηση στο support (μόνο για καινούριες εγγραφές, όχι δοκιμές)
     const where = whereFrom(request, body.lang);
     const placed = await placeContact(env, email.trim(), where);
+    if (fresh) await sendListWelcome(env, email.trim(), where.lang, resData.id);
     if (source !== 'claude_test') await notifyNewSubscriber(env, email.trim(), source || 'website', where);
 
     // 5. Success response

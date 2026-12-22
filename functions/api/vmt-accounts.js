@@ -3,6 +3,7 @@
 // POST (από το site, αμέσως μετά την εγγραφή, με το ID token του χρήστη) → γράφει από πού ήρθε και στέλνει μία ειδοποίηση στο support.
 import { json, userFromRequest, firestoreToken, userDoc, fromStudio } from '../../src/utils/vmtServer';
 import { whereFrom } from '../../src/utils/resendContact.js';
+import { sendAccountWelcome } from '../../src/utils/welcomeMail.js';
 import { notifyNewAccount } from '../../src/utils/notifySubscriber.js';
 
 const base = (env) => `https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents`;
@@ -38,7 +39,7 @@ export async function onRequestPost({ request, env }) {
   if (!f || f.notifiedAt || !(age < 15 * 60e3)) return json({ ok: true, skipped: true });
   const body = await request.json().catch(() => ({}));
   const from = String(body.from || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30);
-  const { country } = whereFrom(request);
+  const { country, lang } = whereFrom(request);
   const r = await fetch(`${base(env)}/users/${uid}?updateMask.fieldPaths=from&updateMask.fieldPaths=country&updateMask.fieldPaths=notifiedAt&currentDocument.exists=true`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -46,5 +47,7 @@ export async function onRequestPost({ request, env }) {
   });
   if (!r.ok) { console.error('account mark failed', r.status); return json({ ok: false }, 502); }
   await notifyNewAccount(env, { name: f.name?.stringValue, email: f.email?.stringValue || user.email, from, country, mailOk: !!f.marketingOptIn?.booleanValue });
+  // Όποιος τσέκαρε και τη λίστα παίρνει το καλωσόρισμα της λίστας από το /subscribe, όχι δύο email.
+  if (!f.marketingOptIn?.booleanValue) await sendAccountWelcome(env, f.email?.stringValue || user.email, lang);
   return json({ ok: true });
 }

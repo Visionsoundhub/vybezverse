@@ -1,3 +1,4 @@
+import { isNewContact, sendListWelcome } from '../src/utils/welcomeMail.js';
 import { wantsFreeBeat } from '../src/utils/wantsFreeBeat.js';
 import { placeContact } from '../src/utils/resendContact.js';
 import { askGemini } from '../src/utils/askGemini.js';
@@ -219,6 +220,7 @@ async function handleMetaMessage(senderId, messageText, pageAccessToken, env) {
             unsubscribed: false
           };
 
+          const fresh = await isNewContact(env, email.trim());
           const mlRes = await fetch(`https://api.resend.com/audiences/${audienceId}/contacts`, {
             method: 'POST',
             headers: {
@@ -232,6 +234,7 @@ async function handleMetaMessage(senderId, messageText, pageAccessToken, env) {
             console.log(`Subscribed ${email} via Meta Webhook to Resend.`);
             // Το αίτημα έρχεται από τη Meta, άρα η χώρα του επισκέπτη δεν φαίνεται. Το bot μιλάει ελληνικά.
             await placeContact(env, email.trim(), { country: '', lang: 'el' });
+            if (fresh) await sendListWelcome(env, email.trim(), 'el', (await mlRes.json().catch(() => ({}))).id);
           } else {
             const mlErr = await mlRes.json();
             console.error('Resend API returned error in webhook:', mlErr);
