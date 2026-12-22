@@ -1,3 +1,4 @@
+import { askGemini } from '../src/utils/askGemini.js';
 import { notifyNewSubscriber } from '../src/utils/notifySubscriber.js';
 import beatsData from '../src/data/beats.json';
 import freeBeatsData from '../src/data/free_beats.json';
@@ -313,74 +314,18 @@ export async function onRequestPost(context) {
       parts: [{ text: currentMsgText }]
     });
 
-    const geminiPayload = {
-      systemInstruction: {
-        parts: [{ text: systemInstructionText }]
-      },
-      contents: sanitizedHistory,
-      generationConfig: {
-        maxOutputTokens: 1200,
-        temperature: 0.7
-      }
-    };
-
-    const modelsToTry = [
-      'gemini-2.5-flash',
-      'gemini-2.0-flash',
-      'gemini-1.5-flash'
-    ];
-
-    let replyText = '';
-    let apiSuccess = false;
-    let lastErrorMsg = 'Unknown error';
-
-    for (const modelName of modelsToTry) {
-      try {
-        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${geminiApiKey}`;
-        // Δίχως timeout, ένα κολλημένο upstream κρατάει ανοιχτό το request επ' αόριστον
-        // και το VybezBot μένει μόνιμα σε "typing" στο frontend.
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 15000);
-        let geminiResponse;
-        try {
-          geminiResponse = await fetch(geminiUrl, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(geminiPayload),
-            signal: controller.signal
-          });
-        } finally {
-          clearTimeout(timeoutId);
-        }
-
-        const geminiData = await geminiResponse.json();
-
-        if (geminiResponse.ok) {
-          replyText = geminiData.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          if (replyText) {
-            apiSuccess = true;
-            break;
-          }
-        } else {
-          lastErrorMsg = geminiData.error?.message || `HTTP ${geminiResponse.status}`;
-          console.warn(`Model ${modelName} failed:`, lastErrorMsg);
-        }
-      } catch (err) {
-        lastErrorMsg = err.message;
-        console.warn(`Fetch error for ${modelName}:`, err);
-      }
-    }
-
-    if (!apiSuccess) {
+    const ai = await askGemini(geminiApiKey, { system: systemInstructionText, contents: sanitizedHistory });
+    if (!ai.text) {
+      // Ο επισκέπτης δεν βλέπει ποτέ τεχνικό σφάλμα. Το diag είναι μόνο για έλεγχο (μοντέλο + κωδικός).
       return new Response(
-        JSON.stringify({ 
-          response: `Υπήρξε ένα πρόβλημα επικοινωνίας με το AI (Σφάλμα: ${lastErrorMsg}). Μπορείς να μου γράψεις το email σου για να σου στείλω το δωρεάν beat!` 
+        JSON.stringify({
+          response: 'Αυτή τη στιγμή δεν μπορώ να απαντήσω. Όλα τα beats είναι εδώ: https://blackvybez.gr/beats\n\nΑν θες, γράψε μου το email σου για να σου στείλω το δωρεάν beat.',
+          diag: ai.errors
         }),
         { status: 200, headers: { 'Content-Type': 'application/json' } }
       );
     }
+    const replyText = ai.text;
 
     return new Response(
       JSON.stringify({ response: replyText }),

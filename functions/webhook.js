@@ -1,3 +1,4 @@
+import { askGemini } from '../src/utils/askGemini.js';
 import freeBeatsData from '../src/data/free_beats.json';
 import { buildVybezBotPrompt } from '../src/data/vybezBotPrompt';
 
@@ -267,46 +268,10 @@ async function handleMetaMessage(senderId, messageText, pageAccessToken, env) {
       } else {
         const systemInstructionText = buildVybezBotPrompt();
 
-        const geminiPayload = {
-          systemInstruction: { parts: [{ text: systemInstructionText }] },
-          contents: [
-            { role: 'user', parts: [{ text: cleanMsg }] }
-          ],
-          generationConfig: { maxOutputTokens: 1200, temperature: 0.7 }
-        };
+        const ai = await askGemini(geminiApiKey, { system: systemInstructionText, contents: [{ role: 'user', parts: [{ text: cleanMsg }] }] });
+        if (ai.text) replyText = ai.text;
 
-        const modelsToTry = [
-          'gemini-2.5-flash',
-          'gemini-3.5-flash',
-          'gemini-2.0-flash',
-          'gemini-1.5-flash'
-        ];
-
-        let apiSuccess = false;
-        for (const modelName of modelsToTry) {
-          try {
-            const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${geminiApiKey}`;
-            const res = await fetch(geminiUrl, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(geminiPayload)
-            });
-
-            if (res.ok) {
-              const data = await res.json();
-              const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-              if (text) {
-                replyText = text;
-                apiSuccess = true;
-                break;
-              }
-            }
-          } catch (err) {
-            console.error(`Error querying Gemini (${modelName}) in webhook:`, err);
-          }
-        }
-
-        if (!apiSuccess) {
+        if (!ai.text) {
           replyText = `Γεια! Είμαι ο VybezBot, ο βοηθός του Black Vybez. Αυτή τη στιγμή η AI είναι απασχολημένη. Αν θέλεις ένα δωρεάν beat, γράψε το email σου εδώ!`;
         }
       }
