@@ -318,7 +318,10 @@ function RecordOver({ beat, onStart }) {
 // Δωρεάν tagged MP3: email + συγκατάθεση, το link έρχεται στο email (functions/api/vmt-free.js).
 function FreeDownload({ beat }) {
   const { lang, t: { freeDl: t } } = useVmt();
-  const [open, setOpen] = useState(false);
+  const wanted = new URLSearchParams(window.location.search).get('do') === 'free'; // ήρθε από το «Γράψε πάνω του» του παιχνιδιού
+  const [open, setOpen] = useState(wanted);
+  const boxRef = useRef(null);
+  useEffect(() => { if (wanted) { const id = setTimeout(() => boxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 500); return () => clearTimeout(id); } return undefined; }, [wanted]);
   const [email, setEmail] = useState('');
   const [agree, setAgree] = useState(false);
   const [state, setState] = useState('');
@@ -342,7 +345,7 @@ function FreeDownload({ beat }) {
   };
   if (beat.status === 'sold') return null;
   return (
-    <div className="vmt-free">
+    <div className="vmt-free" ref={boxRef}>
       <h3>{t.title}</h3>
       <p className="vmt-fine">{t.text}</p>
       {state === 'done' ? <p className="vmt-free-ok"><Check size={14} /> {msg}</p> : !open ? (
@@ -705,6 +708,14 @@ export default function VmtStore() {
     return () => window.removeEventListener('keydown', onKey);
   }, [modalOpen]);
   const openLicenses = (b) => { openedAt.current = Date.now(); setLicenseBeat(b); };
+  // Από το «Πάρ' το» του παιχνιδιού (?do=buy) ανοίγουν αμέσως οι άδειες, χωρίς δεύτερο κλικ.
+  const wantsBuy = useRef(new URLSearchParams(window.location.search).get('do') === 'buy');
+  useEffect(() => {
+    if (!wantsBuy.current || !linked || linked.status === 'sold') return;
+    wantsBuy.current = false;
+    openedAt.current = Date.now();
+    setLicenseBeat(linked);
+  }, [linked]);
 
   // Πληρωμή: ο server υπολογίζει το σύνολο (2+1, VIP, Black Friday) και ανοίγει το Polar πάνω από τη σελίδα.
   const checkout = async (items, fromCart) => {
