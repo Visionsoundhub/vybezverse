@@ -14,6 +14,7 @@ import HomeV2 from './pages/HomeV2'; // η αρχική φορτώνει μαζ�
 // Lazy loaded pages for code splitting
 const VmtStore = lazy(() => import('./pages/VmtStore'));
 const VmtLegal = lazy(() => import('./pages/VmtLegal'));
+const VmtLinks = lazy(() => import('./pages/VmtLinks'));
 const Store = lazy(() => import('./pages/Store'));
 const Podcasts = lazy(() => import('./pages/Podcasts'));
 const PodcastPost = lazy(() => import('./pages/PodcastPost'));
@@ -70,6 +71,7 @@ function AppContent() {
           <Routes>
             <Route path="/" element={<HomeV2 />} />
             <Route path="/beats/oroi" element={<VmtLegal />} />
+            <Route path="/beats/links" element={<VmtLinks />} />
             <Route path="/beats/:slug?" element={<VmtStore />} />
             <Route path="/en/beats/:slug?" element={<VmtStore />} />
             <Route path="/beats-new" element={<Navigate to="/beats" replace />} />

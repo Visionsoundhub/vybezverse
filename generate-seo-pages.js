@@ -39,6 +39,11 @@ const staticRoutes = [
     description: 'Οι όροι πώλησης, οι άδειες χρήσης των beats, η υπαναχώρηση και το απόρρητο του vybezmadethis.'
   },
   {
+    path: 'beats/links',
+    title: 'Παίξε τα beats | vybezmadethis',
+    description: 'Παίξε με το beat πριν το πάρεις. Άνοιξε και κλείσε τα κανάλια του, δωρεάν, από το κινητό σου.'
+  },
+  {
     path: 'releases',
     title: 'Releases | Black Vybez',
     description: 'Ακούστε όλες τις επίσημες κυκλοφορίες του Black Vybez. Singles, EPs και το άλμπουμ ΠΑΛΙΡΡΟΙΑ.'

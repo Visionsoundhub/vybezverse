@@ -1,0 +1,10 @@
+{
+  "featured": "GRENZENLOS",
+  "playable": [
+    { "title": "GRENZENLOS", "play": "grenzenlos" },
+    { "title": "SEEGANG", "play": "seegang" },
+    { "title": "GINSU", "play": "ginsu" },
+    { "title": "GAÏNDE", "play": "gainde" },
+    { "title": "DAKAR", "play": "dakar" }
+  ]
+}

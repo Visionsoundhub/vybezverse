@@ -1,0 +1,49 @@
+.vmt.vml { padding: 28px 16px 56px; }
+.vml-wrap { max-width: 460px; margin: 0 auto; }
+.vml a { text-decoration: none; color: inherit; }
+.vml a:focus-visible { outline: 3px solid var(--vmt-text); outline-offset: 3px; }
+
+.vml-head { text-align: center; margin-bottom: 20px; }
+.vml-head img { width: 60px; height: auto; margin: 0 auto 10px; display: block; }
+.vml-head h1 { font-family: 'TheBoldFont', sans-serif; font-size: 30px; line-height: 1; margin: 0 0 8px; }
+.vml-head p { color: #b3aca3; font-size: 15px; margin: 0; }
+
+.vml-first { background: var(--vmt-card); border: 2px solid var(--vmt-accent); border-radius: 20px; overflow: hidden; }
+.vml-first > a { display: block; }
+.vml-first > a img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; }
+.vml-first-body { padding: 16px; display: grid; gap: 12px; }
+.vml-first h2 { font-family: 'TheBoldFont', sans-serif; font-size: 34px; line-height: 1; margin: 0 0 6px; }
+.vml-first p { color: #b3aca3; font-size: 15px; margin: 0; }
+.vml-play { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; border-radius: 14px; background: var(--vmt-accent); font-size: 19px; font-weight: 700; transition: filter .2s, transform .1s; }
+.vml .vml-play, .vml .vml-mini.on { color: #000; }
+.vml-play:hover { filter: brightness(1.1); }
+.vml-play:active { transform: scale(.98); }
+.vml-buy { display: flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 14px; border: 1px solid #4a443e; font-size: 16px; font-weight: 700; }
+.vml-buy:hover, .vml-mini:hover, .vml-tile:hover, .vml-all:hover { border-color: var(--vmt-accent); }
+
+/* ίδια οικογένεια με τα κείμενα του store */
+.vmt .vml-more { font-family: inherit; letter-spacing: 0; font-size: 17px; margin: 28px 0 12px; }
+.vml-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.vml-row { display: flex; align-items: center; gap: 14px; padding: 10px; border-radius: 16px; background: var(--vmt-card); border: 1px solid var(--vmt-line); }
+.vml-row-cover { flex: none; }
+.vml-row-cover img { display: block; width: 104px; height: 104px; border-radius: 10px; object-fit: cover; }
+.vml-row-body { flex: 1; min-width: 0; display: grid; gap: 12px; }
+.vml-row-text { display: grid; gap: 4px; }
+.vml-row-text strong, .vml-tile strong { font-family: 'TheBoldFont', sans-serif; font-size: 22px; line-height: 1; font-weight: 400; text-transform: uppercase; }
+.vml-row-text span, .vml-tile-text span { color: #b3aca3; font-size: 14px; }
+.vml-row-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.vml-mini { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 11px; border: 1px solid #4a443e; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.vml-mini.on { background: var(--vmt-accent); border-color: var(--vmt-accent); }
+
+.vml-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.vml-tile { display: block; height: 100%; border-radius: 16px; overflow: hidden; background: var(--vmt-card); border: 1px solid var(--vmt-line); }
+.vml-tile img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.vml-tile-text { display: grid; gap: 5px; padding: 12px; }
+.vml-tile strong { font-size: 18px; }
+.vml-tile em { font-style: normal; font-weight: 700; font-size: 15px; }
+.vml-all { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; margin-top: 18px; border-radius: 14px; border: 1px solid #4a443e; font-size: 17px; font-weight: 700; }
+
+@media (max-width: 350px) {
+  .vml-row-cover img { width: 76px; height: 76px; }
+  .vml-mini { font-size: 14px; }
+}
