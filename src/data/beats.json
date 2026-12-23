@@ -378,7 +378,7 @@
       "status": "available",
       "audioSrc": "https://pub-6c8086510372422287fb8c7038fac54a.r2.dev/lost-preview.mp3",
       "cover": "/assets/uploads/lost-cover.webp",
-      "bpm": "146",
+      "bpm": "145",
       "key": "F#minor",
       "mood": [
         "συναισθηματικό"
@@ -1114,7 +1114,7 @@
       "status": "available",
       "audioSrc": "https://pub-6c8086510372422287fb8c7038fac54a.r2.dev/dead-inside-preview.mp3",
       "cover": "/assets/uploads/dead-inside-cover.webp",
-      "bpm": "130",
+      "bpm": "138",
       "key": "Abminor",
       "mood": [
         "συναισθηματικό",
@@ -1300,7 +1300,7 @@
       "status": "available",
       "audioSrc": "https://pub-6c8086510372422287fb8c7038fac54a.r2.dev/broken-preview.mp3",
       "cover": "/assets/uploads/broken-cover.webp",
-      "bpm": "145",
+      "bpm": "143",
       "key": "C#minor",
       "mood": [
         "συναισθηματικό"
