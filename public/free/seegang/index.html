@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8">
+<title>SEEGANG, δωρεάν beat · vybezmadethis</title>
+<meta name="description" content="Πάρε το SEEGANG του vybezmadethis δωρεάν, MP3 με tag, στο email σου.">
+<meta property="og:title" content="SEEGANG, δωρεάν beat"><meta property="og:image" content="https://blackvybez.gr/free/seegang/cover.webp">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="cover.webp">
+<link rel="preload" as="image" href="cover.webp">
+<script defer src="https://studio-stats.studiovisionsound.workers.dev/t.js"></script>
+<style>
+@font-face{font-family:"Open Sans";font-style:italic;font-weight:800;font-display:swap;src:url(os-i-greek0.woff2) format("woff2");unicode-range:U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF}
+@font-face{font-family:"Open Sans";font-style:italic;font-weight:800;font-display:swap;src:url(os-i-latin1.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Open Sans";font-style:normal;font-weight:400;font-display:swap;src:url(os-n-greek2.woff2) format("woff2");unicode-range:U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF}
+@font-face{font-family:"Open Sans";font-style:normal;font-weight:400;font-display:swap;src:url(os-n-latin3.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Open Sans";font-style:normal;font-weight:700;font-display:swap;src:url(os-n-greek2.woff2) format("woff2");unicode-range:U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF}
+@font-face{font-family:"Open Sans";font-style:normal;font-weight:700;font-display:swap;src:url(os-n-latin3.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+:root{color-scheme:dark;--a:#a23c01;--b:#6d0e00;--dark:#141210;--ink:#fff}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{background:var(--b)}
+body{margin:0;min-height:100svh;background:linear-gradient(100deg,var(--a),var(--b));color:var(--ink);font:16px/1.45 "Open Sans",Arial,sans-serif;overflow-x:clip}
+h1,h2,p,ul{margin:0}a{color:inherit}
+button,input,a{font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.top{max-width:1080px;margin:auto}
+.art{height:min(42svh,100vw);min-height:220px;overflow:hidden;-webkit-mask:linear-gradient(#000 82%,transparent);mask:linear-gradient(#000 82%,transparent)}
+.art img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 52%}
+.main{padding:0 18px 26px;position:relative}
+.player{display:flex;align-items:center;gap:14px;margin-top:-6px}
+#play{flex:none;width:62px;height:62px;border:0;border-radius:50%;background:var(--dark);color:#ff8a3c;cursor:pointer;display:grid;place-items:center;transition:transform .15s cubic-bezier(.23,1,.32,1)}
+#play:active,.go:active{transform:scale(.97)}
+#play svg{width:30px;height:30px;fill:currentColor}
+#wave{flex:1;height:56px;display:flex;align-items:center;gap:2px;cursor:pointer;padding:0;border:0;background:none}
+#wave i{flex:1;border-radius:2px;background:#ffffff59}#wave i.on{background:#fff}
+h1{font-weight:800;font-style:italic;font-size:clamp(27px,7.6vw,46px);line-height:1.08;letter-spacing:-.02em;margin:14px 0 4px;text-wrap:balance}
+form{margin-top:12px;display:grid;gap:10px}
+input[type=email]{width:100%;height:52px;border:0;border-radius:10px;padding:0 16px;background:#fff;color:#141210;font-size:17px}
+input[type=email]::placeholder{color:#6b625c}
+.ok{display:flex;gap:10px;font-size:13px;line-height:1.4;cursor:pointer;padding:2px 0}
+.ok input{flex:none;width:24px;height:24px;margin:0;accent-color:#141210;color-scheme:light}
+.go{width:100%;min-height:54px;border:0;border-radius:10px;background:var(--dark);color:#fff;font-weight:700;font-size:18px;cursor:pointer;transition:transform .15s cubic-bezier(.23,1,.32,1)}
+.go:disabled{opacity:.7}
+.err{font-weight:700;font-size:15px}
+.done{margin-top:16px;background:var(--dark);border-radius:12px;padding:20px 18px}
+.done h2{font-size:22px}.done p{margin:6px 0 14px}
+.done a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:#ff9a55}
+.use{background:var(--dark)}
+.use>div{max-width:1080px;margin:auto;padding:30px 18px 34px}
+h2{font-weight:800;font-style:italic;font-size:26px;line-height:1.15}
+.cols{display:grid;gap:18px;margin-top:16px}
+.cols b{display:block;color:#ff9a55;margin-bottom:2px}
+.lic{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;font-weight:700;text-underline-offset:4px}
+footer{font-size:13px;color:#b9b2ac;margin-top:18px}
+@media(min-width:820px){
+ .top{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center;min-height:100svh;padding:0 28px}
+ .art{height:auto;aspect-ratio:1;-webkit-mask:radial-gradient(closest-side,#000 80%,transparent);mask:radial-gradient(closest-side,#000 80%,transparent)}
+ .main{padding:0}.player{margin-top:0}.ok{font-size:14px}
+ .use>div{padding:48px 28px}.cols{grid-template-columns:1fr 1fr;gap:44px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<div class="top">
+ <div class="art"><img src="cover.webp" width="1000" height="1000" alt="Εξώφυλλο του beat SEEGANG, λύκος με ράστα και χρυσή αλυσίδα"></div>
+ <main class="main">
+  <div class="player">
+   <button id="play" type="button" aria-label="Παίξε το beat"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="ic" d="M7 4v16l13-8z"/></svg></button>
+   <button id="wave" type="button" tabindex="-1" aria-hidden="true"></button>
+  </div>
+  <h1>Πάρε το beat δωρεάν. Γράψε πάνω του.</h1>
+  <p id="sub">MP3 με tag. Σου έρχεται στο email.</p>
+  <form id="f" novalidate data-track="free:try">
+   <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="το email σου" aria-label="Το email σου">
+   <label class="ok"><input id="consent" type="checkbox"><span>Θέλω το δωρεάν MP3 και δέχομαι email για νέα beats και προσφορές. Φεύγω με ένα κλικ όποτε θέλω. <a href="https://blackvybez.gr/beats/oroi#privacy" target="_blank" rel="noopener">Απόρρητο</a></span></label>
+   <p class="err" id="err" role="alert" hidden></p>
+   <button class="go" id="go">Στείλε μου το beat</button>
+  </form>
+  <section class="done" id="done" role="status" hidden>
+   <h2>Έφυγε.</h2><p>Κοίτα το email σου, και τα spam, για το link.</p>
+   <a id="game" href="https://play.blackvybez.gr/seegang/?from=free" target="_blank" rel="noopener">Παίξε με τους ήχους του beat</a>
+  </section>
+ </main>
+</div>
+<section class="use"><div>
+ <h2>Τι κάνεις με το δωρεάν</h2>
+ <div class="cols">
+  <p><b>Ναι</b>Demo, freestyle, πρόβα. YouTube χωρίς monetization και SoundCloud δωρεάν. Στα credits γράφεις «prod. vybezmadethis».</p>
+  <p><b>Θέλει άδεια</b>Spotify, Apple Music και οι άλλες πλατφόρμες. Αν το ανεβάσεις εκεί χωρίς άδεια, έχουμε το δικαίωμα να το κατεβάσουμε και να κινηθούμε νομικά.</p>
+ </div>
+ <a class="lic" href="https://blackvybez.gr/beats/seegang" target="_blank" rel="noopener">Άδειες χωρίς tag, από 19,99€</a>
+ <footer>SEEGANG, vybezmadethis.</footer>
+</div></section>
+<audio id="a" src="beat.mp3" preload="metadata"></audio>
+<script>
+{
+// Σελίδα διαφήμισης: δωρεάν beat με email. Ίδιο API με το store (functions/api/vmt-free.js). Δοκιμή χωρίς μέτρηση: ?from=qa
+const API='/api/vmt-free', SLUG='seegang';
+const $=i=>document.getElementById(i), a=$('a'), from=(new URLSearchParams(location.search).get('from')||'free').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,12);
+const P=[82,97,65,78,74,99,71,86,25,87,94,92,83,57,86,100,65,44,11,29,30,20,56,50,92,91,80,82,81,97,62,78,73,97,70,83,80,57,28,27,21,54,81,98,61,77,98,92,67,84,80,51,94,94,48,5];
+$('wave').innerHTML=P.map(p=>`<i style="height:${Math.max(8,p)}%"></i>`).join('');
+const bars=[...$('wave').children], len=()=>a.duration||42.7;
+const paint=()=>{const n=a.currentTime/len()*bars.length;bars.forEach((b,i)=>b.classList.toggle('on',i<n))};
+const icon=()=>{const on=!a.paused;$('ic').setAttribute('d',on?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4v16l13-8z');$('play').setAttribute('aria-label',on?'Παύση':'Παίξε το beat')};
+const start=()=>a.play().catch(()=>{});
+// Μέτρηση στο studio-stats, ίδιος επισκέπτης με το t.js
+const count=label=>{try{if(sessionStorage.ss_qa)return;navigator.sendBeacon('https://studio-stats.studiovisionsound.workers.dev/e',JSON.stringify({site:'blackvybez.gr',kind:'form',path:location.pathname,label,ref:'#'+from,vid:sessionStorage.ss_vid||''}))}catch{}};
+let heard=0;a.addEventListener('playing',()=>{if(!heard++)count('free:play')});
+for(const l of document.querySelectorAll('.lic'))l.href+='?from='+('sg-f-'+from).slice(0,20);
+$('play').onclick=()=>a.paused?start():a.pause();
+$('wave').onclick=e=>{const r=$('wave').getBoundingClientRect();a.currentTime=(e.clientX-r.left)/r.width*len();start()};
+a.ontimeupdate=paint;a.onplay=a.onpause=icon;a.onended=()=>{a.currentTime=0;paint();icon()};
+const say=t=>{$('err').textContent=t;$('err').hidden=!t};
+$('email').oninput=$('consent').onchange=()=>say('');
+$('f').onsubmit=async e=>{
+ e.preventDefault();
+ const email=$('email').value.trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){say('Έλεγξε το email σου.');$('email').focus();return}
+ if(!$('consent').checked){say('Τσέκαρε πρώτα το κουτάκι.');return}
+ $('go').disabled=true;$('go').textContent='Στέλνω...';
+ let ok=false,msg='Κάτι πήγε στραβά, δοκίμασε ξανά.';
+ try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,consent:true,slug:SLUG,from,lang:'el'})});const d=await r.json().catch(()=>({}));ok=r.ok&&d.ok;msg=d.error||msg}catch{}
+ $('go').disabled=false;$('go').textContent='Στείλε μου το beat';
+ if(!ok){say(msg);return}
+ count('free:sent');
+ $('f').hidden=$('sub').hidden=true;$('done').hidden=false;
+};
+}
+</script></body></html>
