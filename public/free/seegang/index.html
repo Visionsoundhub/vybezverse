@@ -69,6 +69,7 @@ footer{font-size:13px;color:#b9b2ac;margin-top:18px}
    <button id="play" type="button" aria-label="Παίξε το beat"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="ic" d="M7 4v16l13-8z"/></svg></button>
    <button id="wave" type="button" tabindex="-1" aria-hidden="true"></button>
   </div>
+  <p class="err" id="net" role="status" hidden>Ο ήχος δεν ανοίγει σε αυτό το δίκτυο. Δοκίμασε με δεδομένα κινητού.</p>
   <h1>Πάρε το beat δωρεάν. Γράψε πάνω του.</h1>
   <p id="sub">MP3 με tag. Σου έρχεται στο email.</p>
   <form id="f" novalidate data-track="free:try">
@@ -103,12 +104,14 @@ $('wave').innerHTML=P.map(p=>`<i style="height:${Math.max(8,p)}%"></i>`).join(''
 const bars=[...$('wave').children], len=()=>a.duration||42.7;
 const paint=()=>{const n=a.currentTime/len()*bars.length;bars.forEach((b,i)=>b.classList.toggle('on',i<n))};
 const icon=()=>{const on=!a.paused;$('ic').setAttribute('d',on?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4v16l13-8z');$('play').setAttribute('aria-label',on?'Παύση':'Παίξε το beat')};
-const start=()=>a.play().catch(()=>{});
+// Κάποια δίκτυα (δουλειά, σχολείο) κόβουν τον ήχο: το λέμε αντί να μοιάζει χαλασμένο.
+let wait;const stuck=()=>{clearTimeout(wait);if(!$('net').hidden)return;$('net').hidden=false;count('free:noaudio')};
+const start=()=>{clearTimeout(wait);wait=setTimeout(()=>{if(a.readyState<3)stuck()},7000);a.play().catch(e=>{if(e.name!=='AbortError')stuck()})};
 // Μέτρηση στο studio-stats, ίδιος επισκέπτης με το t.js
 const count=label=>{try{if(sessionStorage.ss_qa)return;navigator.sendBeacon('https://studio-stats.studiovisionsound.workers.dev/e',JSON.stringify({site:'blackvybez.gr',kind:'form',path:location.pathname,label,ref:'#'+from,vid:sessionStorage.ss_vid||''}))}catch{}};
-let heard=0;a.addEventListener('playing',()=>{if(!heard++)count('free:play')});
+let heard=0;a.addEventListener('playing',()=>{clearTimeout(wait);$('net').hidden=true;if(!heard++)count('free:play')});
 for(const l of document.querySelectorAll('.lic'))l.href+='?from='+('sg-f-'+from).slice(0,20);
-$('play').onclick=()=>a.paused?start():a.pause();
+$('play').onclick=()=>{if(a.paused){if(a.error)a.load();start()}else{clearTimeout(wait);a.pause()}};
 $('wave').onclick=e=>{const r=$('wave').getBoundingClientRect();a.currentTime=(e.clientX-r.left)/r.width*len();start()};
 a.ontimeupdate=paint;a.onplay=a.onpause=icon;a.onended=()=>{a.currentTime=0;paint();icon()};
 const say=t=>{$('err').textContent=t;$('err').hidden=!t};
