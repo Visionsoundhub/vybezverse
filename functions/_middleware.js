@@ -3,7 +3,7 @@
 // 2. Άγνωστες διαδρομές παίρνουν status 404 (το React δείχνει τη σελίδα «δεν βρέθηκε»)
 import { RENAMED } from '../src/data/vmtPricing';
 
-const KNOWN = /^\/(?:|beats|store|gallery|podcasts|press|account|bio|links|releases|blog|privacy|kathe-stream-metraei)\/?$|^\/free\/seegang\/?$|^(?:\/en)?\/beats\/[a-z0-9-]+\/?$|^\/en\/(?:beats|account)\/?$|^\/(?:podcasts|releases|blog|blogs)\/[^/]+\/?$|^\/(?:api|admin|auth)(?:\/|$)/;
+const KNOWN = /^\/(?:|beats|store|gallery|podcasts|press|account|bio|links|releases|blog|privacy|kathe-stream-metraei)\/?$|^\/free(?:\/seegang)?\/?$|^(?:\/en)?\/beats\/[a-z0-9-]+\/?$|^\/en\/(?:beats|account)\/?$|^\/(?:podcasts|releases|blog|blogs)\/[^/]+\/?$|^\/(?:api|admin|auth)(?:\/|$)/;
 
 export async function onRequest(ctx) {
   const url = new URL(ctx.request.url);
