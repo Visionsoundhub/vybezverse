@@ -8,6 +8,8 @@
 import { json, fromStudio } from '../../src/utils/vmtServer';
 import { offerKey } from '../../src/utils/offerServer';
 import { sendListWelcome, sendAccountWelcome, unsubSig } from '../../src/utils/welcomeMail.js';
+import { sendSecond } from '../../src/utils/secondMail.js';
+import { beatBySlug } from '../../src/data/vmtPricing';
 import { SEGMENTS } from '../../src/utils/resendContact.js';
 
 const FROM = 'VMT Beats <beats@blackvybez.gr>';
@@ -50,6 +52,12 @@ export async function onRequestPost({ request, env }) {
   if (o.action === 'welcome') {
     const c = await call('GET', `/contacts/${encodeURIComponent(o.to)}`);
     return json({ unsub: `https://blackvybez.gr/api/vmt-unsub?c=${c.data.id}&s=${await unsubSig(env, c.data.id)}`, ok: o.kind === 'account' ? await sendAccountWelcome(env, o.to, o.lang) : await sendListWelcome(env, o.to, o.lang, c.data.id) });
+  }
+  if (o.action === 'second') { // δοκιμή του 2ου email (3 μέρες μετά το δωρεάν beat)
+    const c = await call('GET', `/contacts/${encodeURIComponent(o.to)}`);
+    const beat = beatBySlug(String(o.slug || ''));
+    if (!beat) return json({ error: 'άγνωστο beat' }, 400);
+    try { await sendSecond(env, o.to, beat, o.lang, c.data.id || '00000000-test'); return json({ ok: true }); } catch (e) { return json({ error: e.message }, 502); }
   }
   if (o.action === 'email') {
     r = await call('POST', '/emails', { from: FROM, reply_to: REPLY, to: [o.to], subject: o.subject, html, ...(o.at ? { scheduled_at: o.at } : {}) });

@@ -1,10 +1,12 @@
 // Αυτόματα email του VMT store. Τρέχει μία φορά τη μέρα από τον worker «vmt-cron» (Cloudflare cron),
-// που στέλνει το header X-Cron-Secret. Τρία είδη email, το καθένα μία φορά ανά άδεια:
+// που στέλνει το header X-Cron-Secret. Με το κλειδί του Κέντρου δίνει μόνο δοκιμή (dry), δεν στέλνει. Email, το καθένα μία φορά:
 //   1. stems: την 6η μέρα «αύριο ανεβαίνει η τιμή», την 29η μέρα «τελευταία μέρα»
 //   2. MP3: 30 μέρες πριν λήξει
+//   3. 3 μέρες μετά το δωρεάν beat: src/utils/secondMail.js
 // Στη συλλογή vmt_licenses κρατάμε ποιο email έφυγε (stemsMail7, stemsMail30, reminded).
 import { afterOffers, beatBySlug, euro } from '../../src/data/vmtPricing';
-import { firestoreToken } from '../../src/utils/vmtServer';
+import { firestoreToken, fromStudio } from '../../src/utils/vmtServer';
+import { runSecond } from '../../src/utils/secondMail.js';
 
 const DAY = 864e5;
 const fsBase = (env) => `https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents`;
@@ -55,14 +57,16 @@ async function send(env, to, subject, title, body, origin, cta) {
 
 export async function onRequestPost({ request, env }) {
   const secret = request.headers.get('X-Cron-Secret') || '';
-  if (!env.CRON_SECRET || secret !== env.CRON_SECRET) return new Response('forbidden', { status: 403 });
-  const dry = new URL(request.url).searchParams.get('dry') === '1';
+  const cron = !!env.CRON_SECRET && secret === env.CRON_SECRET;
+  if (!cron && !(await fromStudio(request, env))) return new Response('forbidden', { status: 403 });
+  const dry = !cron || new URL(request.url).searchParams.get('dry') === '1';
   const origin = 'https://blackvybez.gr';
   const now = Date.now();
   const token = await firestoreToken(env);
   const sent = [];
 
-  for (const l of await allLicenses(env, token)) {
+  const licenses = await allLicenses(env, token);
+  for (const l of licenses) {
     if (!l.email) continue;
     const lic = l.license.toLowerCase();
     const age = (now - new Date(l.createdAt).getTime()) / DAY;
@@ -93,5 +97,9 @@ export async function onRequestPost({ request, env }) {
       }
     }
   }
-  return new Response(JSON.stringify({ dry, sent }), { headers: { 'Content-Type': 'application/json' } });
+
+  // 3. Λίγες μέρες μετά το δωρεάν beat. Ένα λάθος εδώ δεν χαλάει τα υπόλοιπα.
+  let second;
+  try { second = await runSecond(env, token, licenses, { dry, now }); } catch (e) { console.error('second mail', e.message); second = { error: e.message }; }
+  return new Response(JSON.stringify({ dry, sent, second }), { headers: { 'Content-Type': 'application/json' } });
 }
