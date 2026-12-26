@@ -48,7 +48,9 @@ export const offerPrice = (beat, lic) => (lic === 'wav' ? Math.min(priceFor(beat
 // Κωδικός από το παιχνίδι με τη γιαγιά (Θοδωρής 26/12/2026): 10% στην πρώτη αγορά, με account και επιβεβαιωμένο email.
 // Δεν αθροίζεται με VIP ή άλλη έκπτωση ποσοστού: μετράει η μεγαλύτερη.
 export const GIFT_CODE = { active: true, code: 'YIAYIA10', percent: 10 };
-export const giftCode = (raw) => (GIFT_CODE.active && String(raw || '').trim().toUpperCase() === GIFT_CODE.code ? GIFT_CODE : null);
+// Δεκτός και με ελληνικά γράμματα (ΥΙΑΥΙΑ10, ΓΙΑΓΙΑ10), με κενά και με τόνους.
+const latinCode = (raw) => String(raw || '').normalize('NFD').replace(/[\u0300-\u036f\s]/g, '').toUpperCase().replace(/[ΥΓ]/g, 'Y').replace(/Ι/g, 'I').replace(/Α/g, 'A');
+export const giftCode = (raw) => (GIFT_CODE.active && latinCode(raw) === GIFT_CODE.code ? GIFT_CODE : null);
 
 export const slugOf = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
