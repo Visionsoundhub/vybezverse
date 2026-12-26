@@ -2,8 +2,8 @@
 // Ο server ξαναϋπολογίζει τα πάντα (τιμές, 2+1, VIP, Black Friday): ό,τι στέλνει το site
 // είναι μόνο η λίστα beats και αδειών.
 import { priceCart } from '../../src/data/vmtPricing';
-import { json, userFromRequest, firestoreToken, licensesByEmail, userDoc, countBeats, noPaidPolarOrders } from '../../src/utils/vmtServer';
-import { firstOrderActive } from '../../src/data/vmtPricing';
+import { json, userFromRequest, firestoreToken, licensesByEmail, userDoc, countBeats, noPaidPolarOrders, codeEligible } from '../../src/utils/vmtServer';
+import { firstOrderActive, giftCode } from '../../src/data/vmtPricing';
 import { validOffer } from '../../src/utils/offerServer';
 
 const CART_PRODUCT = '6fe3890a-0cde-4fe0-9068-b62c4c3ef61c'; // «VMT Beats» στο Polar
@@ -21,6 +21,8 @@ export async function onRequestPost({ request, env }) {
   let beatCount = 0;
   let email = '';
   let firstEligible = false;
+  const wanted = giftCode(body.code);
+  let gift = null;
   const user = await userFromRequest(request, env);
   if (user?.email && user.email_verified) {
     email = user.email.toLowerCase();
@@ -29,12 +31,15 @@ export async function onRequestPost({ request, env }) {
       const [doc, licenses] = await Promise.all([userDoc(env, token, user.user_id || user.sub), licensesByEmail(env, token, email)]);
       beatCount = countBeats(doc, licenses);
       if (beatCount === 0 && licenses.length === 0 && firstOrderActive()) firstEligible = await noPaidPolarOrders(env, email);
+      if (wanted && await codeEligible(env, email, beatCount, licenses)) gift = wanted;
     } catch (e) {
       console.error('VIP lookup failed:', e);
     }
   }
 
-  const cart = priceCart(items, beatCount, new Date(), firstEligible, await validOffer(env, body.offer));
+  // Ο κωδικός δεν ισχύει για αυτόν τον πελάτη: δεν χρεώνουμε άλλο ποσό από αυτό που είδε.
+  if (body.code && !gift) return json({ error: 'Ο κωδικός δεν ισχύει. Βγάλ\' τον από το καλάθι και δοκίμασε ξανά.', state: 'code' }, 400);
+  const cart = priceCart(items, beatCount, new Date(), firstEligible, await validOffer(env, body.offer), gift);
   if (!cart.lines.length) return json({ error: 'Κανένα διαθέσιμο beat στο καλάθι.' }, 400);
   if (cart.total < 50) return json({ error: 'Το σύνολο είναι πολύ μικρό.' }, 400);
 

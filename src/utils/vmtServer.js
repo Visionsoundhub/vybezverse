@@ -113,6 +113,9 @@ export async function noPaidPolarOrders(env, email) {
   }
 }
 
+// Κωδικός πρώτης αγοράς: καμία αγορά beat, καμία άδεια και καμία πληρωμένη παραγγελία στο Polar.
+export const codeEligible = async (env, email, beatCount, licenses) => beatCount === 0 && licenses.length === 0 && noPaidPolarOrders(env, email);
+
 // Υπογραφή για links λήψης: ποιος, ποιο αρχείο, μέχρι πότε.
 export async function sign(secret, data) {
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);

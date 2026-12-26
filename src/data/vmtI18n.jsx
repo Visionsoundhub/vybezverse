@@ -152,6 +152,12 @@ const el = {
   bundleHint: 'Βάλε 1 beat ακόμα και το φθηνότερο είναι δώρο.',
   bundleLabel: PROMOS.bundle.label,
   reason: (p) => (p.reason.includes('%') ? p.reason : `${p.reason} ${p.percent}%`),
+  code: {
+    label: 'Έχεις κωδικό;', apply: 'Βάλ\' τον', remove: 'Βγάλ\' τον', wait: 'Τον κοιτάω…',
+    ok: 'Μπήκε. Το 10% είναι δικό σου.', bad: 'Δεν τον ξέρω αυτόν τον κωδικό. Δες τον ξανά.',
+    login: 'Σωστός. Σύνδεσε το account σου για να μπει η έκπτωση.', verify: 'Σωστός. Επιβεβαίωσε πρώτα το email σου από το account.',
+    used: 'Σωστός, αλλά ισχύει μόνο στην πρώτη αγορά.', fail: 'Κάτι πήγε στραβά, δοκίμασε ξανά.', smaller: 'Έχεις ήδη ίση ή καλύτερη τιμή, οπότε κρατάμε αυτή.',
+  },
   total: 'Σύνολο',
   vat: 'με ΦΠΑ',
   save: (s) => `Κερδίζεις ${s}`,
@@ -325,7 +331,14 @@ const en = {
   reason: (p) => {
     const f = PROMOS.firstOrder;
     if (p.reason.startsWith(f.label)) return `First order -${p.percent}%, until Oct 19`;
+    if (p.reason.startsWith('Κωδικός')) return p.reason.replace('Κωδικός', 'Code');
     return p.reason.includes('%') ? p.reason : `${p.reason} ${p.percent}%`;
+  },
+  code: {
+    label: 'Got a code?', apply: 'Apply', remove: 'Remove', wait: 'Checking…',
+    ok: "It's in. The 10% is yours.", bad: "I don't know that code. Check it again.",
+    login: 'That works. Log in to your account to get the discount.', verify: 'That works. Confirm your email from your account first.',
+    used: 'That works, but only on a first order.', fail: 'Something went wrong, try again.', smaller: 'You already have an equal or better price, so we keep that one.',
   },
   total: 'Total',
   vat: 'incl. VAT',

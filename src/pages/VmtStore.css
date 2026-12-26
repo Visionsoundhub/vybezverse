@@ -670,3 +670,17 @@ html:has(.vmt) { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vmt-news form .vmt-news-consent { flex: 1 1 100%; display: flex; align-items: flex-start; gap: 10px; }
 .vmt-news form .vmt-news-consent input[type="checkbox"] { flex: 0 0 18px; width: 18px; min-width: 0; height: 18px; padding: 0; margin: 2px 0 0; }
 .vmt-news form .vmt-news-consent span { flex: 1 1 auto; min-width: 0; }
+
+/* Κωδικός έκπτωσης στο καλάθι */
+.vmt-code { margin: 14px 0 0; }
+.vmt-code label { display: block; font-size: 13px; color: var(--vmt-muted); margin-bottom: 6px; }
+.vmt-code > div { display: flex; gap: 8px; }
+.vmt-code input { flex: 1; min-width: 0; background: var(--vmt-bg); border: 1px solid var(--vmt-line); color: var(--vmt-text); border-radius: 4px; padding: 11px 12px; font: inherit; font-size: 16px; letter-spacing: .06em; }
+.vmt-code .vmt-ghost { width: auto; flex: none; min-height: 44px; }
+.vmt-code .vmt-ghost:disabled { opacity: .5; cursor: default; }
+.vmt-code p { margin: 8px 0 0; font-size: 13px; color: var(--vmt-accent); }
+.vmt-code p:empty { display: none; }
+.vmt-code p.no { color: #ff6b6b; }
+.vmt-code a { color: inherit; font-weight: 700; }
+.vmt-sheet > .vmt-code { margin: 0 0 26px; }
+.vmt-lic-card .vmt-was { display: block; margin: 0 0 2px; line-height: 1; }

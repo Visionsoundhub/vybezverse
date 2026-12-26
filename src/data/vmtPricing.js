@@ -45,6 +45,11 @@ export const SUBSCRIBER_OFFER = { id: 'xmas26', wav: 1499, start: '2026-12-28T00
 export const subscriberOfferActive = (now = new Date()) => now >= new Date(SUBSCRIBER_OFFER.start) && now < new Date(SUBSCRIBER_OFFER.end);
 export const offerPrice = (beat, lic) => (lic === 'wav' ? Math.min(priceFor(beat, lic), SUBSCRIBER_OFFER.wav) : priceFor(beat, lic));
 
+// Κωδικός από το παιχνίδι με τη γιαγιά (Θοδωρής 26/12/2026): 10% στην πρώτη αγορά, με account και επιβεβαιωμένο email.
+// Δεν αθροίζεται με VIP ή άλλη έκπτωση ποσοστού: μετράει η μεγαλύτερη.
+export const GIFT_CODE = { active: true, code: 'YIAYIA10', percent: 10 };
+export const giftCode = (raw) => (GIFT_CODE.active && String(raw || '').trim().toUpperCase() === GIFT_CODE.code ? GIFT_CODE : null);
+
 export const slugOf = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
 // Beats που άλλαξαν όνομα: παλιό slug → νέο. Έτσι δουλεύουν παλιά links, καλάθια, αγορές και αγαπημένα.
@@ -88,7 +93,7 @@ export function discountPercent(beatCount = 0, now = new Date(), firstEligible =
 }
 
 // items: [{ slug, license }]. Επιστρέφει γραμμές, δώρα, έκπτωση και σύνολο σε λεπτά.
-export function priceCart(items, beatCount = 0, now = new Date(), firstEligible = false, subscriber = false) {
+export function priceCart(items, beatCount = 0, now = new Date(), firstEligible = false, subscriber = false, gift = null) {
   // Ένα beat μία φορά: αν έρθει δύο φορές, κρατάμε την τελευταία άδεια.
   const unique = [...new Map(items.map((it) => [it.slug, it])).values()];
   const lines = unique
@@ -108,7 +113,9 @@ export function priceCart(items, beatCount = 0, now = new Date(), firstEligible 
 
   const subtotal = lines.reduce((s, l) => s + l.price, 0);
   const afterBundle = lines.reduce((s, l) => s + (l.free ? 0 : l.price), 0);
-  const { percent, reason } = discountPercent(beatCount, now, firstEligible);
+  let { percent, reason } = discountPercent(beatCount, now, firstEligible);
+  // gift = κωδικός που έχει ήδη ελεγχθεί ότι ισχύει για αυτόν τον πελάτη.
+  if (gift && gift.percent > percent) { percent = gift.percent; reason = `Κωδικός ${gift.code} -${gift.percent}%`; }
   const discount = Math.round((afterBundle * percent) / 100);
   const total = afterBundle - discount;
   if (subscriber && subscriberOfferActive(now)) {

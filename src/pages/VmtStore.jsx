@@ -5,7 +5,7 @@ import beatsData from '../data/beats.json';
 import { useAuth } from '../context/AuthContext';
 import LoyaltyProgressBar from '../components/LoyaltyProgressBar';
 import useBeatPurchases from '../utils/useBeatPurchases';
-import { priceCart, licensesFor, slugOf, PROMOS, afterOffers, priceFor, isArchive, firstOrderActive, offerPrice, subscriberOfferActive } from '../data/vmtPricing';
+import { priceCart, licensesFor, slugOf, PROMOS, afterOffers, priceFor, isArchive, firstOrderActive, offerPrice, subscriberOfferActive, giftCode } from '../data/vmtPricing';
 import useSubscriberOffer, { saveOffer } from '../utils/useSubscriberOffer';
 import useVmtLikes from '../utils/useVmtLikes';
 import { VMT_TEXT, langFromPath, beatsBase, otherLangPath } from '../data/vmtI18n';
@@ -666,7 +666,50 @@ export default function VmtStore() {
     setCart((c) => [...c.filter((x) => x.slug !== slug), { slug, license }]);
   };
   const removeFromCart = (slug) => setCart((c) => c.filter((x) => x.slug !== slug));
-  const priced = priceCart(cart, beatCount, new Date(), firstEligible, subOffer.on);
+  // Κωδικός έκπτωσης: ο server λέει αν ισχύει για αυτόν τον πελάτη, εδώ μόνο το δείχνουμε.
+  const [code, setCode] = useState(() => { try { return localStorage.getItem('vmt-code') || ''; } catch { return ''; } });
+  const [codeState, setCodeState] = useState('');
+  const keepCode = (v) => { try { if (v) localStorage.setItem('vmt-code', v); else localStorage.removeItem('vmt-code'); } catch { /* ιδιωτική περιήγηση */ } };
+  const checkCode = async (raw) => {
+    const value = raw.trim().toUpperCase();
+    if (!value) { setCodeState(''); return; }
+    setCodeState('wait');
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (currentUser) headers.Authorization = `Bearer ${await currentUser.getIdToken()}`;
+      const r = await fetch('/api/vmt-code', { method: 'POST', headers, body: JSON.stringify({ code: value }) });
+      const d = await r.json();
+      if (!r.ok || !d.state) throw new Error('code');
+      setCodeState(d.state);
+      keepCode(d.state === 'bad' ? '' : value);
+    } catch { setCodeState('fail'); }
+  };
+  const dropCode = () => { setCode(''); setCodeState(''); keepCode(''); };
+  // Έγραψε κωδικό, μπήκε στο account και γύρισε: ελέγχεται ξανά μόνος του.
+  const uid = currentUser?.uid;
+  useEffect(() => { if (code) checkCode(code); }, [uid]); // eslint-disable-line react-hooks/exhaustive-deps
+  const gift = codeState === 'ok' ? giftCode(code) : null;
+  const priced = priceCart(cart, beatCount, new Date(), firstEligible, subOffer.on, gift);
+  const giftUsed = !!gift && priced.reason.includes(gift.code);
+  // Τιμή για αγορά ενός beat χωρίς καλάθι, μαζί με τον κωδικό αν ισχύει.
+  const single = (slug, license) => { const c = priceCart([{ slug, license }], beatCount, new Date(), firstEligible, subOffer.on, gift); return { total: c.total, used: !!gift && c.reason.includes(gift.code) }; };
+  const codeForm = (used) => (
+      <form className="vmt-code" onSubmit={(e) => { e.preventDefault(); checkCode(code); }}>
+        <label htmlFor="vmt-code">{t.code.label}</label>
+        <div>
+          <input id="vmt-code" value={code} readOnly={codeState === 'ok'} autoComplete="off" autoCapitalize="characters" spellCheck="false" maxLength={20}
+            onChange={(e) => { setCode(e.target.value.toUpperCase()); setCodeState(''); }} />
+          {codeState === 'ok'
+            ? <button type="button" className="vmt-ghost" onClick={dropCode}>{t.code.remove}</button>
+            : <button type="submit" className="vmt-ghost" disabled={!code.trim() || codeState === 'wait'}>{t.code.apply}</button>}
+        </div>
+        <p role="status" className={['bad', 'used', 'fail'].includes(codeState) ? 'no' : ''}>
+          {codeState && (codeState === 'ok' && !used ? t.code.smaller : t.code[codeState])}
+          {codeState === 'login' && <> <a href={`${accountPath}?next=${pathname}`}>{t.loginOrSignup}</a></>}
+          {codeState === 'verify' && <> <a href={accountPath}>Account</a></>}
+        </p>
+      </form>
+  );
   // Ό,τι δεν είναι πια διαθέσιμο (πουλήθηκε, άλλαξε) φεύγει μόνο του από το καλάθι.
   useEffect(() => {
     const ok = new Set(priced.lines.map((l) => `${l.slug}:${l.license}`));
@@ -718,7 +761,7 @@ export default function VmtStore() {
   }, [linked]);
 
   // Πληρωμή: ο server υπολογίζει το σύνολο (2+1, VIP, Black Friday) και ανοίγει το Polar πάνω από τη σελίδα.
-  const checkout = async (items, fromCart) => {
+  const checkout = async (items, fromCart, withCode = false) => {
     if (Date.now() - openedAt.current < 450 || paying) return;
     if (!agree) {
       setPayError(t.agreeFirst);
@@ -731,7 +774,7 @@ export default function VmtStore() {
     try {
       const headers = { 'Content-Type': 'application/json' };
       if (currentUser) headers.Authorization = `Bearer ${await currentUser.getIdToken()}`;
-      const r = await fetch('/api/vmt-checkout', { method: 'POST', headers, body: JSON.stringify({ items, offer: subOffer.on ? subOffer.key : undefined, from: visitSource() }) });
+      const r = await fetch('/api/vmt-checkout', { method: 'POST', headers, body: JSON.stringify({ items, offer: subOffer.on ? subOffer.key : undefined, code: withCode ? gift.code : undefined, from: visitSource() }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.url) throw new Error(lang === 'en' ? t.payFail : (d.error || t.payFail));
       stop();
@@ -746,6 +789,7 @@ export default function VmtStore() {
         setTimeout(() => co.close(), 1200);
         setThanks(d.cart.lines.map((l) => l.title));
         if (fromCart) setCart([]);
+        if (withCode) dropCode();
       });
     } catch (err) {
       setPayError(err.message);
@@ -1116,6 +1160,7 @@ export default function VmtStore() {
                 {PROMOS.bundle.active && priced.lines.length % 3 === 2 && (
                   <p className="vmt-promo">{t.bundleHint}</p>
                 )}
+                {codeForm(giftUsed)}
                 <div className="vmt-cart-sum">
                   {priced.bundleSaving > 0 && <p><span>{t.bundleLabel}</span><span>−{money(priced.bundleSaving)}</span></p>}
                   {priced.discount > 0 && <p><span>{t.reason(priced)}</span><span>−{money(priced.discount)}</span></p>}
@@ -1127,7 +1172,7 @@ export default function VmtStore() {
                   <span>{t.consent}<a href="/beats/oroi" target="_blank" rel="noopener" hrefLang="el">{t.consentLink}</a>.</span>
                 </label>
                 {payError && <p className="vmt-error">{payError}</p>}
-                <button className="vmt-buy" disabled={paying} onClick={() => { openedAt.current = 0; checkout(cart, true); }}>
+                <button className="vmt-buy" disabled={paying} onClick={() => { openedAt.current = 0; checkout(cart, true, giftUsed); }}>
                   {paying ? t.opening : t.pay(money(priced.total))}
                 </button>
                 <p className="vmt-fine vmt-secure"><Lock size={13} /> {t.secureCart}</p>
@@ -1206,20 +1251,22 @@ export default function VmtStore() {
               <span>{t.consent}<a href="/beats/oroi" target="_blank" rel="noopener" hrefLang="el">{t.consentLink}</a>.</span>
             </label>
             {payError && <p className="vmt-error">{payError}</p>}
+            {codeForm(LICENSES.some((l) => licensesFor(licenseBeat).includes(l.key) && single(slugOf(licenseBeat.title), l.key).used))}
             <div className="vmt-lic">
               {LICENSES.map((l) => {
                 const can = licensesFor(licenseBeat).includes(l.key);
                 const slug = slugOf(licenseBeat.title);
+                const one = single(slug, l.key);
                 return (
                   <div key={l.key} className={`vmt-lic-card ${l.featured ? 'feat' : ''}`}>
                     {l.featured && <span className="vmt-ribbon">{t.ribbon}</span>}
                     <h3>{l.name}</h3>
               {l.note && <p className="vmt-lic-note">{subOffer.on ? t.subOffer.note : t.licNote(money(priceFor(licenseBeat, 'wav') - priceFor(licenseBeat, 'mp3')))}</p>}
-                    <p className="vmt-price">{money(shown(licenseBeat, l.key))}</p>
+                    <p className="vmt-price">{can && one.used ? <><s className="vmt-was">{money(shown(licenseBeat, l.key))}</s>{money(one.total)}</> : money(shown(licenseBeat, l.key))}</p>
                     <ul>{t.lic[l.key].map((f) => <li key={f}><Check size={14} /> {f}</li>)}</ul>
                     {can ? (
                       <div className="vmt-lic-btns">
-                        <button className={l.featured ? 'vmt-buy' : 'vmt-ghost vmt-ghost-strong'} disabled={paying} onClick={() => checkout([{ slug, license: l.key }], false)}>
+                        <button className={l.featured ? 'vmt-buy' : 'vmt-ghost vmt-ghost-strong'} disabled={paying} onClick={() => checkout([{ slug, license: l.key }], false, one.used)}>
                           {t.getIt}
                         </button>
                         <button type="button" className="vmt-addcart" onClick={() => { addToCart(licenseBeat, l.key); setLicenseBeat(null); setCartOpen(true); }}>
