@@ -355,6 +355,7 @@ ${mdToHtml(bioData?.content || '')}`,
       htmlContent = htmlContent.replace('</head>', `  <script type="application/ld+json">${JSON.stringify(list)}</script>\n</head>`);
       htmlContent = hreflang(htmlContent, 'beats');
     }
+    if (route.path === 'beats/links') htmlContent = hreflang(htmlContent, route.path);
     fs.writeFileSync(filePath, htmlContent);
     console.log(`✅ Δημιουργήθηκε: /${route.path}`);
   }
@@ -408,6 +409,15 @@ ${mdToHtml(bioData?.content || '')}`,
     fs.mkdirSync(path.dirname(fp), { recursive: true });
     fs.writeFileSync(fp, html);
     console.log('✅ Δημιουργήθηκε: /en/beats');
+    // Η σελίδα για το link στο bio, στα αγγλικά
+    const links = hreflang(toEn(injectMetaTags(baseHtml, {
+      title: 'Play the beats | vybezmadethis',
+      description: 'Play with the beat before you get it. Turn its channels on and off, free, on your phone.',
+      urlPath: 'en/beats/links'
+    })), 'beats/links');
+    fs.mkdirSync(path.join(DIST_DIR, 'en', 'beats'), { recursive: true });
+    fs.writeFileSync(path.join(DIST_DIR, 'en', 'beats', 'links.html'), links);
+    console.log('✅ Δημιουργήθηκε: /en/beats/links');
   }
   for (const b of beatsFile.beatslist.filter((x) => x.status !== 'sold')) {
     const slug = beatSlug(b.title);
@@ -557,6 +567,7 @@ function generateSitemap() {
   }
   // Αγγλικό beat store
   urls.push({ loc: `${SITE_URL}/en/beats`, priority: '0.8' });
+  urls.push({ loc: `${SITE_URL}/en/beats/links`, priority: '0.6' });
   for (const b of beatsForMap.beatslist.filter((x) => x.status !== 'sold')) {
     urls.push({ loc: `${SITE_URL}/en/beats/${b.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}`, priority: '0.7' });
   }

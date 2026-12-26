@@ -7,6 +7,7 @@ import { updateProfile, updatePassword } from 'firebase/auth';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { ACCOUNT_TEXT } from '../data/accountI18n';
 import { langFromPath, beatsBase } from '../data/vmtI18n';
+import { chooseLang } from '../utils/storeLang';
 import { LogOut, Ticket, Music, AlertCircle, ShoppingBag, Heart, Play, Pause } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../firebase';
@@ -273,7 +274,7 @@ function Account() {
             {isLogin ? t.noAcc : t.hasAcc}
             <span role="button" tabIndex={0} onClick={() => { setIsLogin(!isLogin); setError(''); setNotice(''); }}>{isLogin ? 'Sign Up' : 'Login'}</span>
           </p>
-          <p className="account-lang"><Link to={(lang === 'en' ? '/account' : '/en/account') + search}>{t.other}</Link></p>
+          <p className="account-lang"><Link to={(lang === 'en' ? '/account' : '/en/account') + search} onClick={() => chooseLang(lang === 'en' ? 'el' : 'en')}>{t.other}</Link></p>
         </div>
       </div>
     );

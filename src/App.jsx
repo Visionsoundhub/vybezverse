@@ -10,6 +10,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import './App.css';
 import ErrorBoundary from './components/ErrorBoundary';
+import { storeTarget, readCookie } from './utils/storeLang';
 import HomeV2 from './pages/HomeV2'; // η αρχική φορτώνει μαζί με το app, όχι lazy
 // Lazy loaded pages for code splitting
 const VmtStore = lazy(() => import('./pages/VmtStore'));
@@ -52,6 +53,8 @@ function NotFound() {
 function AppContent() {
   const location = useLocation();
   const isLinksPage = location.pathname === '/links';
+  // Γλώσσα του beat store όταν έρχεται από άλλη σελίδα του site (στην πρώτη φόρτωση το κάνει ο server)
+  const toLang = storeTarget({ path: location.pathname, search: location.search, choice: readCookie(document.cookie, 'vmt_lang'), foreign: readCookie(document.cookie, 'vmt_auto') === 'en' });
   // Το VMT store έχει δικό του header/footer (άλλο brand).
   const isVmt = /^(\/en)?\/beats(\/|$)/.test(location.pathname) || location.pathname.startsWith('/beats-new');
   const [idle, setIdle] = useState(false);
@@ -60,6 +63,8 @@ function AppContent() {
     const id = window.requestIdleCallback ? window.requestIdleCallback(go, { timeout: 3000 }) : setTimeout(go, 2000);
     return () => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : clearTimeout(id));
   }, []);
+
+  if (toLang) return <Navigate to={{ pathname: toLang, search: location.search, hash: location.hash }} state={location.state} replace />;
 
   return (
     <div className="app-container">
@@ -72,6 +77,7 @@ function AppContent() {
             <Route path="/" element={<HomeV2 />} />
             <Route path="/beats/oroi" element={<VmtLegal />} />
             <Route path="/beats/links" element={<VmtLinks />} />
+            <Route path="/en/beats/links" element={<VmtLinks />} />
             <Route path="/beats/:slug?" element={<VmtStore />} />
             <Route path="/en/beats/:slug?" element={<VmtStore />} />
             <Route path="/beats-new" element={<Navigate to="/beats" replace />} />

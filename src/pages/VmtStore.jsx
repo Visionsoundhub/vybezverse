@@ -9,6 +9,7 @@ import { priceCart, licensesFor, slugOf, PROMOS, afterOffers, priceFor, isArchiv
 import useSubscriberOffer, { saveOffer } from '../utils/useSubscriberOffer';
 import useVmtLikes from '../utils/useVmtLikes';
 import { VMT_TEXT, langFromPath, beatsBase, otherLangPath } from '../data/vmtI18n';
+import { chooseLang } from '../utils/storeLang';
 
 // Γλώσσα από το URL: /en/beats = αγγλικά, /beats = ελληνικά.
 function useVmt() {
@@ -850,7 +851,7 @@ export default function VmtStore() {
         <a href={base} className="vmt-top-brand"><img src="/assets/vmt/vmt-logo-white.png" alt="" /> vybezmadethis</a>
         <div className="vmt-top-right">
           <a href="/" className="vmt-top-back"><ArrowLeft size={14} /><span>blackvybez.gr</span></a>
-          <Link to={otherLangPath(pathname, lang)} className="vmt-top-link vmt-lang" hrefLang={lang === 'en' ? 'el' : 'en'} aria-label={lang === 'en' ? 'Ελληνικά' : 'English'}>
+          <Link to={otherLangPath(pathname, lang)} onClick={() => chooseLang(lang === 'en' ? 'el' : 'en')} className="vmt-top-link vmt-lang" hrefLang={lang === 'en' ? 'el' : 'en'} aria-label={lang === 'en' ? 'Ελληνικά' : 'English'}>
             {lang === 'en' ? 'EL' : 'EN'}
           </Link>
           {currentUser
